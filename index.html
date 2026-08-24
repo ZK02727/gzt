@@ -385,6 +385,56 @@ body { font-family:"Segoe UI","微软雅黑","Microsoft YaHei",system-ui,sans-se
 .journal-history-date { font-size:14px; font-weight:600; color:var(--text-primary); }
 .journal-history-mood { font-size:24px; }
 .journal-history-content { font-size:13px; color:var(--text-secondary); line-height:1.6; white-space:pre-wrap; }
+
+/* ===== 信用卡管理 - Bento风格 ===== */
+.cc-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:16px; }
+.cc-card { background:var(--glass-bg); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); border:1px solid var(--glass-border); border-radius:var(--radius-lg); box-shadow:var(--glass-shadow); transition:var(--transition); overflow:hidden; position:relative; }
+.cc-card:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(31,38,135,0.18); }
+.cc-card-head { padding:16px 20px; display:flex; align-items:center; gap:10px; }
+.cc-bank-icon { width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:20px; color:#fff; flex-shrink:0; font-weight:700; }
+.cc-card-title { flex:1; min-width:0; }
+.cc-card-name { font-size:15px; font-weight:700; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cc-card-no { font-size:12px; color:var(--text-muted); }
+.cc-level-badge { font-size:10px; padding:2px 8px; border-radius:6px; white-space:nowrap; font-weight:600; }
+.cc-level-badge.lv-common { background:#dbeafe; color:#2563eb; }
+.cc-level-badge.lv-gold { background:#fef3c7; color:#d97706; }
+.cc-level-badge.lv-platinum { background:#e0e7ff; color:#4338ca; }
+.cc-level-badge.lv-diamond { background:#fce7f3; color:#be185d; }
+.cc-card-body { padding:0 20px 16px; }
+.cc-info-row { display:flex; gap:16px; margin-bottom:10px; flex-wrap:wrap; }
+.cc-info-item { font-size:12px; }
+.cc-info-label { color:var(--text-muted); margin-right:4px; }
+.cc-info-val { color:var(--text-primary); font-weight:600; }
+.cc-fee-bar { display:flex; align-items:center; justify-content:space-between; padding:8px 12px; border-radius:8px; margin-bottom:10px; }
+.cc-fee-bar.fee-free { background:#dcfce7; }
+.cc-fee-bar.fee-conditional { background:#fef3c7; }
+.cc-fee-bar.fee-paid { background:#fee2e2; }
+.cc-fee-text { font-size:12px; font-weight:600; }
+.cc-fee-bar.fee-free .cc-fee-text { color:#16a34a; }
+.cc-fee-bar.fee-conditional .cc-fee-text { color:#d97706; }
+.cc-fee-bar.fee-paid .cc-fee-text { color:#ef4444; }
+.cc-fee-waiver { font-size:11px; color:var(--text-muted); margin-bottom:8px; }
+.cc-benefits { border-top:1px solid rgba(0,0,0,0.06); padding-top:10px; }
+.cc-benefits-title { font-size:12px; font-weight:700; color:var(--text-secondary); margin-bottom:6px; }
+.cc-benefit-item { display:flex; align-items:center; gap:6px; padding:5px 0; font-size:12px; color:var(--text-secondary); }
+.cc-benefit-dot { width:6px; height:6px; border-radius:50%; flex-shrink:0; }
+.cc-benefit-dot.unused { background:#22c55e; }
+.cc-benefit-dot.used { background:#cbd5e1; }
+.cc-benefit-name { flex:1; }
+.cc-benefit-cycle { font-size:10px; color:var(--text-muted); background:#f1f5f9; padding:1px 6px; border-radius:4px; }
+.cc-card-actions { display:flex; gap:6px; padding:0 20px 16px; }
+.cc-empty { text-align:center; padding:60px 20px; color:var(--text-muted); }
+.cc-empty-icon { font-size:48px; margin-bottom:12px; }
+.cc-add-btn { background:linear-gradient(135deg,#6366f1,#764ba2); color:#fff; border:none; padding:10px 20px; border-radius:var(--radius-sm); font-size:14px; cursor:pointer; margin-bottom:16px; box-shadow:0 2px 10px rgba(99,102,241,0.25); transition:var(--transition); }
+.cc-add-btn:hover { filter:brightness(1.1); transform:translateY(-1px); box-shadow:0 4px 14px rgba(99,102,241,0.4); }
+.cc-benefit-edit-list { margin-bottom:8px; }
+.cc-benefit-edit-row { display:flex; gap:6px; align-items:center; margin-bottom:6px; }
+.cc-benefit-edit-row input { flex:1; padding:8px 12px; border:1.5px solid #e2e8f0; border-radius:var(--radius-sm); font-size:14px; background:#f8fafc; box-sizing:border-box; }
+.cc-benefit-edit-row select { width:90px; padding:8px 8px; border:1.5px solid #e2e8f0; border-radius:var(--radius-sm); font-size:13px; background:#f8fafc; }
+.cc-benefit-edit-row button { background:none; border:none; color:#ef4444; cursor:pointer; font-size:18px; padding:4px 8px; border-radius:4px; transition:var(--transition); flex-shrink:0; }
+.cc-benefit-edit-row button:hover { background:#fee2e2; }
+.cc-benefit-add-row { background:rgba(99,102,241,0.04); border:1.5px dashed rgba(99,102,241,0.3); border-radius:var(--radius-sm); padding:8px 12px; text-align:center; cursor:pointer; font-size:13px; color:var(--accent); transition:var(--transition); }
+.cc-benefit-add-row:hover { background:rgba(99,102,241,0.08); }
 </style>
 </head>
 <body>
@@ -430,6 +480,11 @@ body { font-family:"Segoe UI","微软雅黑","Microsoft YaHei",system-ui,sans-se
       <span class="nav-icon">📅</span>
       <span class="nav-label">日期提醒</span>
       <span class="nav-badge" id="badge-countdown">0</span>
+    </div>
+    <div class="nav-item" data-tab="creditcard" onclick="switchTab('creditcard')">
+      <span class="nav-icon">💳</span>
+      <span class="nav-label">信用卡管理</span>
+      <span class="nav-badge" id="badge-creditcard">0</span>
     </div>
     <div class="nav-item" data-tab="journal" onclick="switchTab('journal')">
       <span class="nav-icon">📝</span>
@@ -589,6 +644,7 @@ var DEFAULT_DATA = {
   movieNotes: [],  // 影视笔记 {id, title, category, rating, status, startDate, finishDate, notes, createdAt}
   memos: [],       // 快捷便签 {id, content, color, createdAt, pinned}
   countdowns: [],  // 日期提醒 {id, title, date, icon, repeat, createdAt}
+  creditCards: [], // 信用卡管理 {id, bankName, bankIcon, cardName, cardLevel, lastDigits, holderName, billingDay, dueDay, annualFee, feeWaiverType, feeWaiverCondition, feeWaiverCount, benefits:[{name, cycle}], status, createdAt}
   journal: {},     // 每日心语 {'YYYY-MM-DD': {date, mood, content, savedAt}}
   deletedIds: []   // 已删除条目的id集合（防云端合并复活）
 };
@@ -1566,6 +1622,303 @@ function deleteCountdown(id) {
 
 
 /* ============================================================ */
+/* ===== 信用卡管理 ===== */
+/* ============================================================ */
+var CC_BANK_ICONS = {
+  '工商银行':'#c5302a', '建设银行':'#1e5fa6', '中国银行':'#a60c1e', '农业银行':'#00835c',
+  '招商银行':'#c20c2e', '交通银行':'#0a4d9c', '中信银行':'#b81c2d', '民生银行':'#00835c',
+  '光大银行':'#7b1fa2', '平安银行':'#e65100', '浦发银行':'#b71c4c', '兴业银行':'#1565c0',
+  '华夏银行':'#d32f2f', '广发银行':'#e65100', '浙商银行':'#c62828', '邮储银行':'#00695c',
+  '其他':'#6366f1'
+};
+var CC_BANK_EMOJI = {
+  '工商银行':'🏛️', '建设银行':'🏦', '中国银行':'🏛️', '农业银行':'🌾',
+  '招商银行':'🐙', '交通银行':'🚢', '中信银行':'🏰', '民生银行':'🌱',
+  '光大银行':'☀️', '平安银行':'🛡️', '浦发银行':'🌊', '兴业银行':'🌿',
+  '华夏银行':'🐉', '广发银行':'🌍', '浙商银行':'💎', '邮储银行':'📮',
+  '其他':'💳'
+};
+
+var ccEditId = null;
+
+function renderCreditCards(area) {
+  if (!appData.creditCards) appData.creditCards = [];
+  area.innerHTML = '';
+
+  var headerDiv = document.createElement('div');
+  headerDiv.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;';
+  var totalCount = appData.creditCards.length;
+  var activeCount = 0;
+  var totalFee = 0;
+  for (var i = 0; i < appData.creditCards.length; i++) {
+    if (appData.creditCards[i].status !== 'closed') {
+      activeCount++;
+      if (appData.creditCards[i].annualFee > 0) totalFee += appData.creditCards[i].annualFee;
+    }
+  }
+  headerDiv.innerHTML = '<button class="cc-add-btn" onclick="openCreditCardModal()">+ 添加信用卡</button>' +
+    '<div style="font-size:13px;color:var(--text-secondary);">共 <span style="font-weight:700;color:var(--accent);">'+totalCount+'</span> 张 · 在用 <span style="font-weight:700;color:#22c55e;">'+activeCount+'</span> 张 · 年费合计 <span style="font-weight:700;color:#f59e0b;">¥'+totalFee.toLocaleString()+'</span></div>';
+  area.appendChild(headerDiv);
+
+  if (!appData.creditCards.length) {
+    area.innerHTML += '<div class="cc-empty"><div class="cc-empty-icon">💳</div><p>还没有添加信用卡</p><p style="font-size:12px;color:#bbb;margin-top:4px;">添加银行卡信息，管理年费与权益</p></div>';
+    return;
+  }
+
+  var grid = document.createElement('div');
+  grid.className = 'cc-grid fade-in';
+  var now = new Date();
+  var today = now.getDate();
+
+  for (var i = 0; i < appData.creditCards.length; i++) {
+    var card = appData.creditCards[i];
+    var bankColor = CC_BANK_ICONS[card.bankName] || CC_BANK_ICONS['其他'];
+    var bankEmoji = CC_BANK_EMOJI[card.bankName] || CC_BANK_EMOJI['其他'];
+    var levelClass = 'lv-' + (card.cardLevel || 'common');
+    var levelText = { common:'普卡', gold:'金卡', platinum:'白金卡', diamond:'钻石卡' }[card.cardLevel] || '普卡';
+
+    // 年费状态
+    var feeClass = 'fee-free';
+    var feeText = '免年费';
+    if (card.annualFee > 0) {
+      if (card.feeWaiverType === 'permanent') {
+        feeClass = 'fee-free';
+        feeText = '永久免年费';
+      } else if (card.feeWaiverType === 'conditional') {
+        feeClass = 'fee-conditional';
+        feeText = '年费 ¥' + card.annualFee + ' · ' + (card.feeWaiverCondition || '满足条件免年费');
+      } else if (card.feeWaiverType === 'firstyear') {
+        feeClass = 'fee-conditional';
+        feeText = '年费 ¥' + card.annualFee + ' · 首年免年费';
+      } else {
+        feeClass = 'fee-paid';
+        feeText = '年费 ¥' + card.annualFee;
+      }
+    }
+
+    // 权益列表
+    var benefitsHtml = '';
+    if (card.benefits && card.benefits.length) {
+      benefitsHtml = '<div class="cc-benefits"><div class="cc-benefits-title">权益 (' + card.benefits.length + ')</div>';
+      for (var j = 0; j < card.benefits.length; j++) {
+        var b = card.benefits[j];
+        var cycleText = { monthly:'每月', quarterly:'每季', yearly:'每年', unlimited:'不限次', onetime:'一次性' }[b.cycle] || '';
+        benefitsHtml += '<div class="cc-benefit-item"><span class="cc-benefit-dot"></span><span class="cc-benefit-name">' + esc(b.name) + '</span>' + (cycleText ? '<span class="cc-benefit-cycle">' + cycleText + '</span>' : '') + '</div>';
+      }
+      benefitsHtml += '</div>';
+    }
+
+    var statusTag = card.status === 'closed' ? '<span style="font-size:10px;padding:2px 8px;border-radius:6px;background:#f1f5f9;color:var(--text-muted);font-weight:600;">已注销</span>' : '';
+
+    var cardEl = document.createElement('div');
+    cardEl.className = 'cc-card';
+    cardEl.innerHTML =
+      '<div class="cc-card-head">' +
+        '<div class="cc-bank-icon" style="background:' + bankColor + ';">' + bankEmoji + '</div>' +
+        '<div class="cc-card-title">' +
+          '<div class="cc-card-name">' + esc(card.cardName) + (card.lastDigits ? ' 尾号' + esc(card.lastDigits) : '') + '</div>' +
+          '<div class="cc-card-no">' + esc(card.bankName) + ' · ' + (card.holderName ? esc(card.holderName) : '') + '</div>' +
+        '</div>' +
+        '<span class="cc-level-badge ' + levelClass + '">' + levelText + '</span>' +
+        statusTag +
+      '</div>' +
+      '<div class="cc-card-body">' +
+        '<div class="cc-info-row">' +
+          '<div class="cc-info-item"><span class="cc-info-label">账单日</span><span class="cc-info-val">' + (card.billingDay || '-') + '日</span></div>' +
+          '<div class="cc-info-item"><span class="cc-info-label">还款日</span><span class="cc-info-val">' + (card.dueDay || '-') + '日</span></div>' +
+          (card.annualFee ? '<div class="cc-info-item"><span class="cc-info-label">年费</span><span class="cc-info-val">¥' + card.annualFee + '</span></div>' : '') +
+        '</div>' +
+        '<div class="cc-fee-bar ' + feeClass + '"><span class="cc-fee-text">' + feeText + '</span></div>' +
+        (card.feeWaiverCount !== undefined && card.feeWaiverCount !== '' ? '<div class="cc-fee-waiver">已免年费次数：' + card.feeWaiverCount + ' 次</div>' : '') +
+        benefitsHtml +
+      '</div>' +
+      '<div class="cc-card-actions">' +
+        '<button class="btn-sm" onclick="openCreditCardModal(\'' + card.id + '\')">编辑</button>' +
+        '<button class="btn-sm btn-danger" onclick="deleteCreditCard(\'' + card.id + '\')">删除</button>' +
+      '</div>';
+    grid.appendChild(cardEl);
+  }
+  area.appendChild(grid);
+}
+
+function openCreditCardModal(editId) {
+  ccEditId = editId || null;
+  var card = null;
+  if (ccEditId) {
+    for (var i = 0; i < appData.creditCards.length; i++) {
+      if (appData.creditCards[i].id === ccEditId) { card = appData.creditCards[i]; break; }
+    }
+  }
+
+  var bankOptions = '';
+  var banks = Object.keys(CC_BANK_ICONS);
+  for (var i = 0; i < banks.length; i++) {
+    bankOptions += '<option value="' + banks[i] + '"' + (card && card.bankName === banks[i] ? ' selected' : (!card && i === 0 ? ' selected' : '')) + '>' + banks[i] + '</option>';
+  }
+
+  var levelOptions = '';
+  var levels = [['common','普卡'],['gold','金卡'],['platinum','白金卡'],['diamond','钻石卡']];
+  for (var i = 0; i < levels.length; i++) {
+    levelOptions += '<option value="' + levels[i][0] + '"' + (card && card.cardLevel === levels[i][0] ? ' selected' : (!card && i === 0 ? ' selected' : '')) + '>' + levels[i][1] + '</option>';
+  }
+
+  var waiverOptions = '';
+  var waivers = [['none','收取年费'],['firstyear','首年免年费'],['conditional','达标免年费'],['permanent','永久免年费']];
+  for (var i = 0; i < waivers.length; i++) {
+    waiverOptions += '<option value="' + waivers[i][0] + '"' + (card && card.feeWaiverType === waivers[i][0] ? ' selected' : (!card && i === 0 ? ' selected' : '')) + '>' + waivers[i][1] + '</option>';
+  }
+
+  var statusOptions = '';
+  var statuses = [['active','在用'],['closed','已注销']];
+  for (var i = 0; i < statuses.length; i++) {
+    statusOptions += '<option value="' + statuses[i][0] + '"' + (card && card.status === statuses[i][0] ? ' selected' : (!card && i === 0 ? ' selected' : '')) + '>' + statuses[i][1] + '</option>';
+  }
+
+  // 权益编辑列表
+  var benefitsHtml = '<div class="cc-benefit-edit-list" id="cc-benefit-list">';
+  if (card && card.benefits && card.benefits.length) {
+    for (var i = 0; i < card.benefits.length; i++) {
+      var b = card.benefits[i];
+      benefitsHtml += '<div class="cc-benefit-edit-row"><input type="text" value="' + esc(b.name) + '" placeholder="权益名称" data-benefit-name="' + i + '"><select data-benefit-cycle="' + i + '"><option value="monthly"' + (b.cycle === 'monthly' ? ' selected' : '') + '>每月</option><option value="quarterly"' + (b.cycle === 'quarterly' ? ' selected' : '') + '>每季</option><option value="yearly"' + (b.cycle === 'yearly' ? ' selected' : '') + '>每年</option><option value="unlimited"' + (b.cycle === 'unlimited' ? ' selected' : '') + '>不限次</option><option value="onetime"' + (b.cycle === 'onetime' ? ' selected' : '') + '>一次性</option></select><button onclick="removeBenefitRow(this)" type="button">&times;</button></div>';
+    }
+  }
+  benefitsHtml += '</div>';
+  benefitsHtml += '<div class="cc-benefit-add-row" onclick="addBenefitRow()">+ 添加权益</div>';
+
+  var modal = document.getElementById('note-modal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'note-modal';
+    modal.className = 'nm-overlay';
+    document.body.appendChild(modal);
+  }
+  modal.className = 'nm-overlay show';
+  modal.innerHTML =
+    '<div class="nm-dialog">' +
+      '<div class="nm-header">' +
+        '<h3>' + (ccEditId ? '编辑信用卡' : '添加信用卡') + '</h3>' +
+        '<button class="nm-close" onclick="closeNoteModal()">&times;</button>' +
+      '</div>' +
+      '<div class="nm-body">' +
+        '<div class="nm-field"><label class="nm-label">发卡银行</label><select class="nm-input" id="cc-bank" onchange="updateBankIconPreview()">' + bankOptions + '</select></div>' +
+        '<div class="nm-field"><label class="nm-label">卡片名称</label><input class="nm-input" id="cc-cardname" value="' + (card ? esc(card.cardName) : '') + '" placeholder="如：工银白金卡"></div>' +
+        '<div class="nm-date-row">' +
+          '<div class="nm-field"><label class="nm-label">卡片等级</label><select class="nm-input" id="cc-level">' + levelOptions + '</select></div>' +
+          '<div class="nm-field"><label class="nm-label">卡尾号</label><input class="nm-input" id="cc-lastdigits" value="' + (card ? esc(card.lastDigits || '') : '') + '" placeholder="如：1234" maxlength="4"></div>' +
+        '</div>' +
+        '<div class="nm-field"><label class="nm-label">持卡人</label><input class="nm-input" id="cc-holder" value="' + (card ? esc(card.holderName || '') : '') + '" placeholder="如：张三"></div>' +
+        '<div class="nm-date-row">' +
+          '<div class="nm-field"><label class="nm-label">账单日（几号）</label><input class="nm-input" id="cc-billingday" type="number" min="1" max="28" value="' + (card ? card.billingDay || '' : '') + '" placeholder="如：5"></div>' +
+          '<div class="nm-field"><label class="nm-label">还款日（几号）</label><input class="nm-input" id="cc-dueday" type="number" min="1" max="31" value="' + (card ? card.dueDay || '' : '') + '" placeholder="如：25"></div>' +
+        '</div>' +
+        '<div class="nm-date-row">' +
+          '<div class="nm-field"><label class="nm-label">年费金额（元）</label><input class="nm-input" id="cc-annualfee" type="number" min="0" value="' + (card ? card.annualFee || 0 : 0) + '" placeholder="如：580"></div>' +
+          '<div class="nm-field"><label class="nm-label">免年费类型</label><select class="nm-input" id="cc-waivertype">' + waiverOptions + '</select></div>' +
+        '</div>' +
+        '<div class="nm-field"><label class="nm-label">免年费条件</label><input class="nm-input" id="cc-waivercondition" value="' + (card ? esc(card.feeWaiverCondition || '') : '') + '" placeholder="如：年消费满12笔或2万元"></div>' +
+        '<div class="nm-date-row">' +
+          '<div class="nm-field"><label class="nm-label">已免年费次数</label><input class="nm-input" id="cc-waivercount" type="number" min="0" value="' + (card ? card.feeWaiverCount || 0 : 0) + '" placeholder="如：2"></div>' +
+          '<div class="nm-field"><label class="nm-label">卡片状态</label><select class="nm-input" id="cc-status">' + statusOptions + '</select></div>' +
+        '</div>' +
+        '<div class="nm-field"><label class="nm-label">权益管理</label>' + benefitsHtml + '</div>' +
+      '</div>' +
+      '<div class="nm-footer">' +
+        '<button class="nm-btn nm-btn-cancel" onclick="closeNoteModal()">取消</button>' +
+        '<button class="nm-btn nm-btn-save" onclick="saveCreditCard()">保存</button>' +
+      '</div>' +
+    '</div>';
+}
+
+function addBenefitRow() {
+  var list = document.getElementById('cc-benefit-list');
+  if (!list) return;
+  var idx = list.children.length;
+  var row = document.createElement('div');
+  row.className = 'cc-benefit-edit-row';
+  row.innerHTML = '<input type="text" placeholder="权益名称" data-benefit-name="' + idx + '"><select data-benefit-cycle="' + idx + '"><option value="monthly">每月</option><option value="quarterly">每季</option><option value="yearly">每年</option><option value="unlimited">不限次</option><option value="onetime">一次性</option></select><button onclick="removeBenefitRow(this)" type="button">&times;</button>';
+  list.appendChild(row);
+  row.querySelector('input').focus();
+}
+
+function removeBenefitRow(btn) {
+  btn.parentNode.remove();
+}
+
+function saveCreditCard() {
+  var bankName = document.getElementById('cc-bank').value;
+  var cardName = document.getElementById('cc-cardname').value.trim();
+  var cardLevel = document.getElementById('cc-level').value;
+  var lastDigits = document.getElementById('cc-lastdigits').value.trim();
+  var holderName = document.getElementById('cc-holder').value.trim();
+  var billingDay = parseInt(document.getElementById('cc-billingday').value) || 0;
+  var dueDay = parseInt(document.getElementById('cc-dueday').value) || 0;
+  var annualFee = parseInt(document.getElementById('cc-annualfee').value) || 0;
+  var feeWaiverType = document.getElementById('cc-waivertype').value;
+  var feeWaiverCondition = document.getElementById('cc-waivercondition').value.trim();
+  var feeWaiverCount = parseInt(document.getElementById('cc-waivercount').value) || 0;
+  var status = document.getElementById('cc-status').value;
+
+  if (!cardName) { alert('请输入卡片名称'); return; }
+
+  // 收集权益
+  var benefits = [];
+  var benefitRows = document.querySelectorAll('#cc-benefit-list .cc-benefit-edit-row');
+  for (var i = 0; i < benefitRows.length; i++) {
+    var bName = benefitRows[i].querySelector('input').value.trim();
+    var bCycle = benefitRows[i].querySelector('select').value;
+    if (bName) benefits.push({ name: bName, cycle: bCycle });
+  }
+
+  if (!appData.creditCards) appData.creditCards = [];
+  if (ccEditId) {
+    for (var i = 0; i < appData.creditCards.length; i++) {
+      if (appData.creditCards[i].id === ccEditId) {
+        appData.creditCards[i].bankName = bankName;
+        appData.creditCards[i].cardName = cardName;
+        appData.creditCards[i].cardLevel = cardLevel;
+        appData.creditCards[i].lastDigits = lastDigits;
+        appData.creditCards[i].holderName = holderName;
+        appData.creditCards[i].billingDay = billingDay;
+        appData.creditCards[i].dueDay = dueDay;
+        appData.creditCards[i].annualFee = annualFee;
+        appData.creditCards[i].feeWaiverType = feeWaiverType;
+        appData.creditCards[i].feeWaiverCondition = feeWaiverCondition;
+        appData.creditCards[i].feeWaiverCount = feeWaiverCount;
+        appData.creditCards[i].benefits = benefits;
+        appData.creditCards[i].status = status;
+        break;
+      }
+    }
+  } else {
+    appData.creditCards.push({
+      id: genId(), bankName: bankName, cardName: cardName, cardLevel: cardLevel,
+      lastDigits: lastDigits, holderName: holderName, billingDay: billingDay, dueDay: dueDay,
+      annualFee: annualFee, feeWaiverType: feeWaiverType, feeWaiverCondition: feeWaiverCondition,
+      feeWaiverCount: feeWaiverCount, benefits: benefits, status: status, createdAt: getTodayStr()
+    });
+  }
+  saveData(appData);
+  closeNoteModal();
+  renderContent();
+}
+
+function deleteCreditCard(id) {
+  confirmCallback = function() {
+    var newArr = [];
+    for (var i = 0; i < appData.creditCards.length; i++) {
+      if (appData.creditCards[i].id !== id) newArr.push(appData.creditCards[i]);
+    }
+    appData.creditCards = newArr;
+    recordDeleted(id);
+    saveData(appData);
+    renderContent();
+  };
+  document.getElementById('confirm-text').textContent = '确定删除此信用卡？';
+  document.getElementById('modal-confirm').classList.add('show');
+}
+
+
+/* ============================================================ */
 /* ===== 每日心语 ===== */
 /* ============================================================ */
 var JOURNAL_MOODS = [
@@ -1853,7 +2206,7 @@ function switchTab(tab) {
     if(items[i].getAttribute('data-tab')===tab) items[i].classList.add('active');
     else items[i].classList.remove('active');
   }
-  var titles = {daily:'今日待办', midterm:'月度周期', longterm:'专项任务', booknotes:'读书笔记', movienotes:'影视笔记', memos:'快捷便签', countdown:'日期提醒', journal:'每日心语'};
+  var titles = {daily:'今日待办', midterm:'月度周期', longterm:'专项任务', booknotes:'读书笔记', movienotes:'影视笔记', memos:'快捷便签', countdown:'日期提醒', creditcard:'信用卡管理', journal:'每日心语'};
   document.getElementById('main-title').textContent = titles[tab];
   renderContent();
 }
@@ -1884,6 +2237,7 @@ function updateBadges() {
   setBadge('badge-memos', (appData.memos||[]).length);
   // 日期提醒不显示数量徽标
   document.getElementById('badge-countdown').style.display = 'none';
+  setBadge('badge-creditcard', (appData.creditCards||[]).length);
   setBadge('badge-journal', Object.keys(appData.journal||{}).filter(function(k){var e=appData.journal[k];return e&&(e.content||e.mood);}).length);
 }
 
@@ -1918,6 +2272,10 @@ function renderStats() {
     el.innerHTML = '<span>便签 <span>'+(appData.memos||[]).length+'</span></span>';
   } else if(currentTab === 'countdown'){
     el.innerHTML = '<span>日期提醒 <span>'+(appData.countdowns||[]).length+'</span> · 节日倒计时</span>';
+  } else if(currentTab === 'creditcard'){
+    var cc = appData.creditCards||[];
+    var ccActive=0,ccFee=0; for(var i=0;i<cc.length;i++){ if(cc[i].status!=='closed'){ ccActive++; ccFee+=(cc[i].annualFee||0); } }
+    el.innerHTML = '<span>共 <span>'+cc.length+'</span> 张</span><span>在用 <span style="color:#22c55e">'+ccActive+'</span></span><span>年费合计 <span style="color:#f59e0b">¥'+ccFee.toLocaleString()+'</span></span>';
   } else if(currentTab === 'journal'){
     var jCount = Object.keys(appData.journal||{}).filter(function(k){var e=appData.journal[k];return e&&(e.content||e.mood);}).length;
     el.innerHTML = '<span>心语记录 <span>'+jCount+'</span> 天</span>';
@@ -1937,6 +2295,7 @@ function renderContent() {
   else if(currentTab === 'movienotes') renderMovieNotes(area);
   else if(currentTab === 'memos') renderMemos(area);
   else if(currentTab === 'countdown') renderCountdowns(area);
+  else if(currentTab === 'creditcard') renderCreditCards(area);
   else if(currentTab === 'journal') renderJournal(area);
   updateBadges();
   renderStats();
