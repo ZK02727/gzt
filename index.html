@@ -427,8 +427,8 @@ body { font-family:"Segoe UI","微软雅黑","Microsoft YaHei",system-ui,sans-se
       <span class="nav-badge" id="badge-memos">0</span>
     </div>
     <div class="nav-item" data-tab="countdown" onclick="switchTab('countdown')">
-      <span class="nav-icon">💝</span>
-      <span class="nav-label">纪念日</span>
+      <span class="nav-icon">📅</span>
+      <span class="nav-label">日期提醒</span>
       <span class="nav-badge" id="badge-countdown">0</span>
     </div>
     <div class="nav-item" data-tab="journal" onclick="switchTab('journal')">
@@ -588,7 +588,7 @@ var DEFAULT_DATA = {
   bookNotes: [],  // 读书笔记 {id, title, author, category, rating, status, startDate, finishDate, notes, createdAt}
   movieNotes: [],  // 影视笔记 {id, title, category, rating, status, startDate, finishDate, notes, createdAt}
   memos: [],       // 快捷便签 {id, content, color, createdAt, pinned}
-  countdowns: [],  // 纪念日 {id, title, date, icon, repeat, createdAt}
+  countdowns: [],  // 日期提醒 {id, title, date, icon, repeat, createdAt}
   journal: {},     // 每日心语 {'YYYY-MM-DD': {date, mood, content, savedAt}}
   deletedIds: []   // 已删除条目的id集合（防云端合并复活）
 };
@@ -1249,7 +1249,7 @@ function deleteMemo(id) {
 
 
 /* ============================================================ */
-/* ===== 纪念日计算器 ===== */
+/* ===== 日期提醒 ===== */
 /* ============================================================ */
 var COUNTDOWN_ICONS = ['🎂','💕','💍','👶','🏠','✈️','🏖️','🎓','🎉','📅','💼','💰','📚','🎄','🎁','⭐'];
 
@@ -1310,14 +1310,14 @@ function renderCountdowns(area) {
     area.appendChild(holGrid);
   }
 
-  // ===== 个人纪念日 =====
+  // ===== 个人日期提醒 =====
   var divider = document.createElement('div');
   divider.style.cssText = 'margin:24px 0 12px;display:flex;align-items:center;gap:10px;';
-  divider.innerHTML = '<div style="font-size:15px;font-weight:700;color:var(--text-primary);">💝 我的纪念日</div><div style="flex:1;height:1px;background:var(--glass-border);"></div><button class="note-add-btn" onclick="openCountdownModal()">+ 添加</button>';
+  divider.innerHTML = '<div style="font-size:15px;font-weight:700;color:var(--text-primary);">📅 我的日期提醒</div><div style="flex:1;height:1px;background:var(--glass-border);"></div><button class="note-add-btn" onclick="openCountdownModal()">+ 添加</button>';
   area.appendChild(divider);
 
   if (!appData.countdowns.length) {
-    area.innerHTML += '<div class="countdown-empty"><div class="countdown-empty-icon">💝</div><p>还没有纪念日</p><p style="font-size:12px;color:#bbb;margin-top:4px;">添加生日、恋爱纪念日、孩子出生日等重要日期</p></div>';
+    area.innerHTML += '<div class="countdown-empty"><div class="countdown-empty-icon">📅</div><p>还没有日期提醒</p><p style="font-size:12px;color:#bbb;margin-top:4px;">添加生日、恋爱纪念日、孩子出生日等重要日期</p></div>';
     return;
   }
 
@@ -1376,7 +1376,7 @@ function getUpcomingHolidays() {
   ];
 }
 
-/* 计算纪念日的显示信息 */
+/* 计算日期提醒的显示信息 */
 function calcAnniversary(item, now) {
   var origDate = new Date(item.date + 'T00:00:00');
   var diffMs = origDate - now;
@@ -1394,7 +1394,7 @@ function calcAnniversary(item, now) {
     nextDays: 0
   };
 
-  // 计算周年纪念（如果是重复纪念日）
+  // 计算周年纪念（如果是重复日期提醒）
   if (item.repeat && diffDays < 0) {
     var years = Math.floor(Math.abs(diffDays) / 365);
     // 粗略计算下一个周年日期
@@ -1443,7 +1443,7 @@ function createCountdownCard(item, now) {
   } else {
     // 过去的日期
     if (item.repeat) {
-      // 重复纪念日：显示已过天数 + 周年数 + 距下次周年天数
+      // 重复日期提醒：显示已过天数 + 周年数 + 距下次周年天数
       numberHtml = '<span class="countdown-number">' + info.displayDays + '</span><span class="countdown-unit">天</span>';
       if (info.yearsPassed > 0) {
         numberHtml += '<div style="font-size:13px;color:var(--text-muted);margin-top:6px;">已第 <b style="color:var(--accent);">' + info.yearsPassed + '</b> 周年 · 下次还有 <b style="color:var(--accent);">' + info.nextDays + '</b> 天</div>';
@@ -1499,7 +1499,7 @@ function openCountdownModal(editId) {
   modal.innerHTML =
     '<div class="nm-dialog">' +
       '<div class="nm-header">' +
-        '<h3>' + (countdownEditId ? '编辑纪念日' : '添加纪念日') + '</h3>' +
+        '<h3>' + (countdownEditId ? '编辑日期提醒' : '添加日期提醒') + '</h3>' +
         '<button class="nm-close" onclick="closeNoteModal()">&times;</button>' +
       '</div>' +
       '<div class="nm-body">' +
@@ -1560,7 +1560,7 @@ function deleteCountdown(id) {
     saveData(appData);
     renderContent();
   };
-  document.getElementById('confirm-text').textContent = '确定删除此纪念日？';
+  document.getElementById('confirm-text').textContent = '确定删除此日期提醒？';
   document.getElementById('modal-confirm').classList.add('show');
 }
 
@@ -1853,7 +1853,7 @@ function switchTab(tab) {
     if(items[i].getAttribute('data-tab')===tab) items[i].classList.add('active');
     else items[i].classList.remove('active');
   }
-  var titles = {daily:'今日待办', midterm:'月度周期', longterm:'专项任务', booknotes:'读书笔记', movienotes:'影视笔记', memos:'快捷便签', countdown:'纪念日', journal:'每日心语'};
+  var titles = {daily:'今日待办', midterm:'月度周期', longterm:'专项任务', booknotes:'读书笔记', movienotes:'影视笔记', memos:'快捷便签', countdown:'日期提醒', journal:'每日心语'};
   document.getElementById('main-title').textContent = titles[tab];
   renderContent();
 }
@@ -1882,7 +1882,7 @@ function updateBadges() {
   setBadge('badge-booknotes', (appData.bookNotes||[]).length);
   setBadge('badge-movienotes', (appData.movieNotes||[]).length);
   setBadge('badge-memos', (appData.memos||[]).length);
-  // 纪念日不显示数量徽标
+  // 日期提醒不显示数量徽标
   document.getElementById('badge-countdown').style.display = 'none';
   setBadge('badge-journal', Object.keys(appData.journal||{}).filter(function(k){var e=appData.journal[k];return e&&(e.content||e.mood);}).length);
 }
@@ -1917,7 +1917,7 @@ function renderStats() {
   } else if(currentTab === 'memos'){
     el.innerHTML = '<span>便签 <span>'+(appData.memos||[]).length+'</span></span>';
   } else if(currentTab === 'countdown'){
-    el.innerHTML = '<span>纪念日 <span>'+(appData.countdowns||[]).length+'</span> · 节日倒计时</span>';
+    el.innerHTML = '<span>日期提醒 <span>'+(appData.countdowns||[]).length+'</span> · 节日倒计时</span>';
   } else if(currentTab === 'journal'){
     var jCount = Object.keys(appData.journal||{}).filter(function(k){var e=appData.journal[k];return e&&(e.content||e.mood);}).length;
     el.innerHTML = '<span>心语记录 <span>'+jCount+'</span> 天</span>';
