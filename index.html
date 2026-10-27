@@ -52,7 +52,19 @@ body { font-family:"Segoe UI","微软雅黑","Microsoft YaHei",system-ui,sans-se
 
 /* ===== 顶部面板（日历+时钟）Bento卡片 ===== */
 .top-panel { padding:0 32px 10px; }
-.top-panel-inner { display:flex; gap:16px; }
+.top-panel-inner { display:flex; gap:16px; overflow:hidden; transition:max-height .35s ease, opacity .25s ease, margin .25s ease; max-height:520px; opacity:1; }
+.top-panel-inner.collapsed { max-height:0; opacity:0; margin:0; }
+
+/* ===== 顶部折叠摘要栏 ===== */
+.top-summary { display:flex; align-items:center; gap:16px; padding:8px 20px; margin:0 32px 8px; background:var(--glass-bg); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); border:1px solid var(--glass-border); border-radius:var(--radius-lg); box-shadow:var(--glass-shadow); cursor:pointer; transition:var(--transition); user-select:none; }
+.top-summary:hover { box-shadow:0 4px 16px rgba(99,102,241,0.12); }
+.top-summary-arrow { font-size:14px; color:var(--text-muted); transition:transform .3s ease; flex-shrink:0; }
+.top-summary-arrow.collapsed { transform:rotate(-90deg); }
+.top-summary-date { font-size:14px; font-weight:700; color:var(--text-primary); white-space:nowrap; }
+.top-summary-time { font-family:'SF Mono','Courier New','Consolas',monospace; font-size:18px; font-weight:800; background:linear-gradient(135deg,#6366f1,#764ba2); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; white-space:nowrap; }
+.top-summary-weather { font-size:13px; color:var(--text-muted); white-space:nowrap; margin-left:auto; display:flex; align-items:center; gap:6px; }
+.top-summary-weather-icon { font-size:18px; line-height:1; }
+.top-summary-weather-temp { font-weight:700; color:var(--text-primary); }
 
 /* ===== 月历 Bento卡片 ===== */
 .calendar-section { flex:1; min-width:0; background:var(--glass-bg); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); border:1px solid var(--glass-border); border-radius:var(--radius-lg); box-shadow:var(--glass-shadow); padding:10px 16px; }
@@ -324,6 +336,88 @@ body { font-family:"Segoe UI","微软雅黑","Microsoft YaHei",system-ui,sans-se
 .clock-input { width:42px; padding:2px 4px; border:1.5px solid #e2e8f0; border-radius:6px; font-size:12px; text-align:center; font-family:'Courier New',monospace; }
 .clock-input-label { font-size:10px; color:var(--text-muted); }
 
+/* ===== 天气卡片（时钟下方） ===== */
+.weather-section { width:260px; flex-shrink:0; background:var(--glass-bg); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); border:1px solid var(--glass-border); border-radius:var(--radius-lg); box-shadow:var(--glass-shadow); padding:8px 14px; display:flex; align-items:center; gap:10px; cursor:pointer; transition:var(--transition); }
+.weather-section:hover { box-shadow:0 4px 16px rgba(99,102,241,0.12); }
+.weather-icon { font-size:26px; line-height:1; flex-shrink:0; }
+.weather-info { flex:1; min-width:0; }
+.weather-temp { font-size:22px; font-weight:800; color:var(--text-primary); line-height:1.1; }
+.weather-temp small { font-size:12px; font-weight:400; color:var(--text-muted); }
+.weather-desc { font-size:11px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.weather-loading { font-size:12px; color:var(--text-muted); text-align:center; padding:4px 0; }
+
+/* ===== 专项任务 - 思维导图 ===== */
+.special-toolbar { display:flex; gap:8px; margin-bottom:16px; align-items:center; flex-wrap:wrap; }
+.special-input { flex:1; min-width:200px; padding:10px 14px; border:1.5px solid #e2e8f0; border-radius:var(--radius-sm); font-size:14px; font-family:inherit; background:#f8fafc; transition:var(--transition); }
+.special-input:focus { outline:none; border-color:var(--accent); background:#fff; box-shadow:0 0 0 3px rgba(99,102,241,0.1); }
+
+/* 思维导图容器 */
+.mm-wrap { padding:8px 0 16px; overflow-x:auto; }
+.mm-trees { display:flex; flex-direction:column; gap:18px; }
+/* 每棵树：根卡片在左，子任务列向右展开（XMind 风格横向树状） */
+.mm-tree { display:flex; align-items:flex-start; background:rgba(255,255,255,.45); border:1px solid var(--glass-border); border-radius:16px; padding:18px 20px; box-shadow:var(--glass-shadow); }
+/* 根节点卡片（专项目标，紫色渐变） */
+.mm-root { flex-shrink:0; position:relative; }
+.mm-root-card { background:linear-gradient(135deg,#6366f1,#764ba2); color:#fff; border-radius:12px; padding:10px 14px; min-width:150px; max-width:240px; box-shadow:0 4px 14px rgba(99,102,241,.3); position:relative; }
+.mm-root-card .mm-title { font-size:14px; font-weight:600; line-height:1.4; word-break:break-word; cursor:pointer; }
+.mm-root-card .mm-title.done { text-decoration:line-through; opacity:.75; }
+.mm-root-card .mm-note { font-size:11px; opacity:.92; margin-top:6px; border-left:2px solid rgba(255,255,255,.6); padding-left:6px; word-break:break-word; background:rgba(255,255,255,.12); border-radius:5px; padding:4px 8px; }
+.mm-root-card .mm-check { border-color:rgba(255,255,255,.55); background:rgba(255,255,255,.15); }
+.mm-root-card .mm-check.checked { background:linear-gradient(135deg,#22c55e,#16a34a); border-color:transparent; }
+.mm-root-card .mm-act-btn { background:rgba(255,255,255,.18); color:#fff; }
+.mm-root-card .mm-act-btn:hover { background:#fff; color:#6366f1; }
+.mm-root-card .mm-act-btn.danger { background:rgba(255,255,255,.15); color:#ffd7d7; }
+.mm-root-card .mm-act-btn.danger:hover { background:#ef4444; color:#fff; }
+
+/* 子任务列（带连接线：竖线 + 父节点引出的水平线） */
+.mm-col { position:relative; display:flex; flex-direction:column; gap:10px; margin-left:32px; padding-left:32px; border-left:2px solid rgba(99,102,241,.22); }
+.mm-col::before { content:''; position:absolute; top:22px; left:-32px; width:32px; height:2px; background:rgba(99,102,241,.22); }
+.mm-item { position:relative; }
+.mm-item > .mm-col { margin-top:8px; }
+
+/* 子节点卡片 */
+.mm-card { background:var(--glass-bg); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border:1px solid var(--glass-border); border-radius:10px; box-shadow:var(--glass-shadow); padding:9px 12px; min-width:150px; max-width:240px; transition:var(--transition); position:relative; }
+.mm-card:hover { box-shadow:0 4px 16px rgba(99,102,241,.15); transform:translateY(-1px); }
+.mm-node-row { display:flex; align-items:center; gap:6px; }
+/* 折叠按钮 */
+.mm-toggle { width:16px; height:16px; border-radius:5px; border:1.5px solid #cbd5e1; background:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:10px; color:var(--accent); flex-shrink:0; user-select:none; transition:var(--transition); }
+.mm-toggle:hover { border-color:var(--accent); background:#eef2ff; }
+/* 勾选框 */
+.mm-check { width:16px; height:16px; border-radius:5px; border:2px solid #cbd5e1; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:10px; color:#fff; flex-shrink:0; background:#fff; transition:var(--transition); user-select:none; }
+.mm-check:hover { border-color:var(--accent); }
+.mm-check.checked { background:linear-gradient(135deg,#22c55e,#16a34a); border-color:transparent; }
+.mm-title { flex:1; font-size:13px; color:var(--text-primary); cursor:pointer; word-break:break-word; line-height:1.3; min-width:0; }
+.mm-title.done { color:var(--text-muted); text-decoration:line-through; }
+.mm-actions { display:flex; gap:3px; flex-shrink:0; opacity:.35; transition:opacity .2s; }
+.mm-item:hover .mm-actions, .mm-root:hover .mm-actions { opacity:1; }
+.mm-act-btn { background:rgba(99,102,241,0.08); border:none; border-radius:5px; padding:2px 6px; cursor:pointer; font-size:10px; color:var(--accent); transition:var(--transition); white-space:nowrap; line-height:1.4; }
+.mm-act-btn:hover { background:var(--accent); color:#fff; }
+.mm-act-btn.danger { color:#ef4444; background:rgba(239,68,68,0.06); }
+.mm-act-btn.danger:hover { background:#ef4444; color:#fff; }
+.mm-note { font-size:11px; color:var(--text-muted); line-height:1.3; word-break:break-word; background:#f8fafc; border-radius:5px; padding:4px 8px; margin-top:6px; border-left:3px solid var(--accent); }
+
+/* 内联输入 */
+.mm-inline-add { display:flex; gap:4px; margin-top:6px; }
+.mm-inline-add input { flex:1; padding:5px 8px; border:1px solid #e2e8f0; border-radius:6px; font-size:12px; background:#f8fafc; outline:none; min-width:100px; }
+.mm-inline-add input:focus { border-color:var(--accent); }
+.mm-inline-add button { padding:4px 10px; border:none; border-radius:6px; font-size:11px; cursor:pointer; white-space:nowrap; }
+.mm-inline-add .mm-confirm { background:var(--accent); color:#fff; }
+.mm-inline-add .mm-cancel { background:rgba(239,68,68,0.08); color:#ef4444; }
+
+/* 内联备注编辑 */
+.mm-note-edit { padding:6px 0 2px; }
+.mm-note-edit textarea { width:100%; min-height:50px; resize:vertical; border:1px solid #e2e8f0; border-radius:6px; font-size:12px; padding:6px 8px; font-family:inherit; background:#f8fafc; outline:none; box-sizing:border-box; }
+.mm-note-edit textarea:focus { border-color:var(--accent); }
+.mm-note-edit-row { display:flex; gap:4px; margin-top:4px; }
+
+/* 进度条 */
+.special-progress-wrap { margin-bottom:16px; }
+.special-progress-bar { height:8px; background:#eef2ff; border-radius:99px; overflow:hidden; }
+.special-progress-fill { height:100%; background:linear-gradient(90deg,#6366f1,#22c55e); border-radius:99px; transition:width .4s ease; }
+.special-progress-label { font-size:12px; color:var(--text-muted); margin-top:6px; display:flex; justify-content:space-between; }
+.special-empty { text-align:center; padding:60px 20px; color:var(--text-muted); }
+.special-empty-icon { font-size:48px; margin-bottom:12px; }
+
 /* ===== 快捷便签 - Bento风格 ===== */
 .memo-toolbar { display:flex; gap:8px; margin-bottom:16px; align-items:center; }
 .memo-input { flex:1; padding:12px 16px; border:1.5px solid #e2e8f0; border-radius:var(--radius-sm); font-size:14px; font-family:inherit; background:#f8fafc; transition:var(--transition); }
@@ -364,27 +458,6 @@ body { font-family:"Segoe UI","微软雅黑","Microsoft YaHei",system-ui,sans-se
 .countdown-actions { display:flex; gap:6px; margin-top:12px; }
 .countdown-empty { text-align:center; padding:60px 20px; color:var(--text-muted); }
 .countdown-empty-icon { font-size:48px; margin-bottom:12px; }
-
-/* ===== 每日心语 - Bento风格 ===== */
-.journal-today { background:var(--glass-bg); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); border:1px solid var(--glass-border); border-radius:var(--radius-lg); box-shadow:var(--glass-shadow); padding:24px 32px; margin-bottom:20px; }
-.journal-date-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
-.journal-date-text { font-size:20px; font-weight:700; color:var(--text-primary); }
-.journal-mood-row { display:flex; align-items:center; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
-.journal-mood-label { font-size:14px; color:var(--text-secondary); font-weight:600; margin-right:4px; }
-.journal-mood-picker { display:flex; gap:6px; flex-wrap:wrap; }
-.journal-mood-btn { font-size:28px; cursor:pointer; padding:6px 10px; border-radius:10px; transition:var(--transition); border:2px solid transparent; background:none; line-height:1; }
-.journal-mood-btn:hover { background:var(--accent-light); transform:scale(1.1); }
-.journal-mood-btn.active { border-color:var(--accent); background:var(--accent-light); transform:scale(1.1); }
-.journal-textarea { width:100%; min-height:120px; padding:14px 18px; border:1.5px solid #e2e8f0; border-radius:var(--radius-sm); font-size:15px; font-family:inherit; line-height:1.7; resize:vertical; background:#f8fafc; transition:var(--transition); box-sizing:border-box; }
-.journal-textarea:focus { outline:none; border-color:var(--accent); background:#fff; box-shadow:0 0 0 3px rgba(99,102,241,0.1); }
-.journal-save-bar { display:flex; justify-content:flex-end; margin-top:12px; }
-.journal-history-title { font-size:16px; font-weight:700; color:var(--text-primary); margin:24px 0 12px; padding-bottom:8px; border-bottom:1px solid #e2e8f0; }
-.journal-history-item { background:var(--card-bg); border-radius:var(--radius-sm); padding:14px 18px; margin-bottom:10px; border-left:4px solid var(--accent); transition:var(--transition); }
-.journal-history-item:hover { box-shadow:0 2px 12px rgba(0,0,0,0.06); }
-.journal-history-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; }
-.journal-history-date { font-size:14px; font-weight:600; color:var(--text-primary); }
-.journal-history-mood { font-size:24px; }
-.journal-history-content { font-size:13px; color:var(--text-secondary); line-height:1.6; white-space:pre-wrap; }
 
 /* ===== 信用卡管理 - Bento风格 ===== */
 .cc-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:16px; }
@@ -435,6 +508,118 @@ body { font-family:"Segoe UI","微软雅黑","Microsoft YaHei",system-ui,sans-se
 .cc-benefit-edit-row button:hover { background:#fee2e2; }
 .cc-benefit-add-row { background:rgba(99,102,241,0.04); border:1.5px dashed rgba(99,102,241,0.3); border-radius:var(--radius-sm); padding:8px 12px; text-align:center; cursor:pointer; font-size:13px; color:var(--accent); transition:var(--transition); }
 .cc-benefit-add-row:hover { background:rgba(99,102,241,0.08); }
+
+/* ===== 二手估价（iframe 嵌入） ===== */
+.estimator-wrap { display:flex; flex-direction:column; height:calc(100vh - 260px); min-height:520px; }
+.estimator-header { margin-bottom:12px; }
+.estimator-title { font-size:17px; font-weight:700; color:var(--text-primary); margin-bottom:4px; }
+.estimator-sub { font-size:12px; color:var(--text-muted); }
+.estimator-body { flex:1; min-height:0; background:var(--card-bg); border-radius:var(--radius-md); border:1px solid rgba(255,255,255,0.5); box-shadow:0 2px 8px rgba(0,0,0,0.04); overflow:hidden; position:relative; }
+.estimator-check { position:absolute; inset:0; background:#f8fafc; display:flex; align-items:center; justify-content:center; z-index:1; }
+
+/* ===== 网站集合 ===== */
+.sites-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:16px; padding:4px 2px; }
+.site-card { background:var(--card-bg); border:1px solid rgba(255,255,255,0.6); border-radius:var(--radius-lg); padding:20px; cursor:pointer; transition:var(--transition); box-shadow:0 2px 8px rgba(0,0,0,0.04); display:flex; flex-direction:column; gap:8px; position:relative; overflow:hidden; }
+.site-card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; background:linear-gradient(135deg,#6366f1,#764ba2); opacity:0; transition:var(--transition); }
+.site-card:hover { transform:translateY(-3px); box-shadow:0 8px 24px rgba(99,102,241,0.15); }
+.site-card:hover::before { opacity:1; }
+.site-card-icon { font-size:34px; line-height:1; }
+.site-card-title { font-size:15px; font-weight:700; color:var(--text-primary); }
+.site-card-desc { font-size:12px; color:var(--text-secondary); line-height:1.5; flex:1; }
+.site-card-tag { display:inline-block; font-size:10px; color:var(--accent); background:var(--accent-light); border-radius:4px; padding:2px 8px; font-weight:600; align-self:flex-start; }
+.site-card-open { background:linear-gradient(135deg,#6366f1,#764ba2); color:#fff; border:none; padding:7px 14px; border-radius:var(--radius-sm); font-size:13px; cursor:pointer; transition:var(--transition); align-self:flex-start; font-weight:600; text-decoration:none; display:inline-block; }
+.site-card-open:hover { filter:brightness(1.1); transform:translateY(-1px); box-shadow:0 4px 12px rgba(99,102,241,0.35); }
+
+/* ===== 每周菜单规划 ===== */
+.meal-toolbar { display:flex; gap:10px; align-items:center; margin-bottom:14px; flex-wrap:wrap; }
+.meal-week-label { font-size:13px; color:var(--text-secondary); background:var(--accent-light); padding:6px 14px; border-radius:20px; font-weight:600; }
+.meal-grid { display:grid; grid-template-columns:repeat(8, 1fr); gap:8px; margin-bottom:16px; }
+.meal-grid-header { font-size:11px; font-weight:700; color:var(--text-muted); text-align:center; padding:6px 2px; }
+.meal-col { background:var(--card-bg); border:1px solid rgba(255,255,255,0.6); border-radius:var(--radius-md); padding:8px; box-shadow:0 2px 6px rgba(0,0,0,0.03); }
+.meal-col.today { border:2px solid var(--accent); box-shadow:0 4px 14px rgba(99,102,241,0.18); }
+.meal-day-name { font-size:12px; font-weight:700; color:var(--text-primary); text-align:center; margin-bottom:6px; }
+.meal-day-name small { display:block; font-size:9px; color:var(--text-muted); font-weight:400; }
+.meal-cell { border-radius:8px; padding:7px 6px; margin-bottom:5px; cursor:pointer; transition:var(--transition); min-height:32px; font-size:12px; line-height:1.35; word-break:break-all; }
+.meal-cell:hover { transform:translateY(-1px); box-shadow:0 2px 8px rgba(99,102,241,0.15); }
+.meal-cell.empty { background:rgba(99,102,241,0.05); border:1.5px dashed rgba(99,102,241,0.25); color:var(--text-muted); text-align:center; font-size:10px; display:flex; align-items:center; justify-content:center; }
+.meal-cell.filled { background:var(--accent-light); border:1px solid rgba(99,102,241,0.2); color:var(--text-primary); }
+.meal-cell-label { font-size:9px; color:var(--text-muted); display:block; margin-bottom:2px; }
+.meal-cell.filled .meal-cell-label { color:var(--accent); font-weight:700; }
+.meal-cell-del { float:right; opacity:0; color:#ef4444; font-size:10px; padding:0 2px; }
+.meal-cell:hover .meal-cell-del { opacity:1; }
+.meal-card { background:var(--card-bg); border:1px solid rgba(255,255,255,0.6); border-radius:var(--radius-md); padding:16px 18px; box-shadow:0 2px 8px rgba(0,0,0,0.04); margin-bottom:14px; }
+.meal-card-title { font-size:15px; font-weight:700; color:var(--text-primary); margin-bottom:10px; display:flex; align-items:center; gap:8px; }
+.meal-today-list { display:flex; flex-direction:column; gap:8px; }
+.meal-today-item { display:flex; align-items:center; gap:10px; padding:8px 12px; background:#f8fafc; border-radius:8px; font-size:13px; }
+.meal-today-item .mti-label { font-size:11px; font-weight:700; color:var(--accent); width:56px; flex-shrink:0; }
+.meal-today-empty { color:var(--text-muted); font-size:13px; padding:10px 4px; }
+.shopping-list { display:flex; flex-direction:column; gap:6px; margin-top:4px; }
+.shopping-item { display:flex; align-items:center; gap:10px; padding:7px 12px; border-radius:8px; font-size:13px; background:#f8fafc; transition:var(--transition); }
+.shopping-item.bought { opacity:0.5; }
+.shopping-item.bought .shop-name { text-decoration:line-through; }
+.shopping-check { width:18px; height:18px; border-radius:50%; border:2px solid #cbd5e1; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:var(--transition); font-size:10px; }
+.shopping-check:hover { border-color:var(--accent); }
+.shopping-check.checked { background:#22c55e; border-color:#22c55e; }
+.shopping-check.checked::after { content:"\2713"; color:#fff; }
+.shop-name { flex:1; }
+.shop-src { font-size:10px; color:var(--text-muted); background:#f1f5f9; padding:2px 8px; border-radius:10px; }
+.shop-add-row { display:flex; gap:8px; margin-top:10px; }
+.shop-add-row input { flex:1; padding:9px 12px; border:1.5px solid #e2e8f0; border-radius:var(--radius-sm); font-size:13px; background:#f8fafc; }
+.shop-add-row input:focus { outline:none; border-color:var(--accent); background:#fff; }
+.meal-count-badge { font-size:11px; color:var(--text-muted); }
+.btn-meal { background:linear-gradient(135deg,#6366f1,#764ba2); color:#fff; border:none; padding:8px 16px; border-radius:var(--radius-sm); font-size:13px; cursor:pointer; transition:var(--transition); box-shadow:0 2px 8px rgba(99,102,241,0.2); font-weight:600; }
+.btn-meal:hover { filter:brightness(1.1); transform:translateY(-1px); }
+.btn-meal-ghost { background:rgba(99,102,241,0.08); color:var(--accent); border:1.5px solid rgba(99,102,241,0.25); padding:8px 16px; border-radius:var(--radius-sm); font-size:13px; cursor:pointer; transition:var(--transition); font-weight:600; }
+.btn-meal-ghost:hover { background:rgba(99,102,241,0.14); }
+.btn-meal-danger { background:rgba(239,68,68,0.08); color:#ef4444; border:1.5px solid rgba(239,68,68,0.25); padding:8px 16px; border-radius:var(--radius-sm); font-size:13px; cursor:pointer; transition:var(--transition); font-weight:600; }
+.btn-meal-danger:hover { background:rgba(239,68,68,0.14); }
+
+/* ===== 饮食营养追踪 ===== */
+.diet-today-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:14px; margin-bottom:16px; }
+.diet-card { background:var(--card-bg); border:1px solid rgba(255,255,255,0.6); border-radius:var(--radius-md); padding:16px 18px; box-shadow:0 2px 8px rgba(0,0,0,0.04); }
+.diet-card-title { font-size:15px; font-weight:700; color:var(--text-primary); margin-bottom:8px; display:flex; align-items:center; gap:6px; }
+.diet-card-sub { font-size:11px; color:var(--text-muted); margin-bottom:10px; }
+.diet-meal-list { display:flex; flex-direction:column; gap:6px; margin-bottom:10px; }
+.diet-meal-row { display:flex; align-items:center; gap:8px; padding:6px 10px; background:#f8fafc; border-radius:8px; font-size:12.5px; }
+.diet-meal-name { flex:1; color:var(--text-primary); }
+.diet-meal-kcal { color:var(--text-muted); font-size:11px; font-weight:600; white-space:nowrap; }
+.diet-meal-del { background:none; border:none; color:#ef4444; cursor:pointer; font-size:14px; padding:0 2px; border-radius:4px; }
+.diet-meal-del:hover { background:#fee2e2; }
+.diet-add-row { display:flex; gap:6px; }
+.diet-add-row input { padding:7px 10px; border:1.5px solid #e2e8f0; border-radius:8px; font-size:12.5px; background:#f8fafc; }
+.diet-add-row input:focus { outline:none; border-color:var(--accent); background:#fff; }
+.diet-add-name { flex:2; min-width:0; }
+.diet-add-kcal { flex:1; width:70px; }
+.diet-add-btn { background:var(--accent); color:#fff; border:none; border-radius:8px; padding:0 12px; cursor:pointer; font-size:18px; font-weight:700; transition:var(--transition); flex-shrink:0; }
+.diet-add-btn:hover { filter:brightness(1.15); }
+.diet-calorie-bar { background:#e2e8f0; border-radius:10px; height:12px; overflow:hidden; margin:8px 0 6px; }
+.diet-calorie-fill { height:100%; border-radius:10px; background:linear-gradient(135deg,#22c55e,#16a34a); transition:width .4s ease; }
+.diet-calorie-fill.warn { background:linear-gradient(135deg,#f59e0b,#f97316); }
+.diet-calorie-fill.over { background:linear-gradient(135deg,#ef4444,#dc2626); }
+.diet-calorie-meta { display:flex; justify-content:space-between; font-size:11.5px; color:var(--text-secondary); }
+.diet-calorie-meta .kcal-total { font-weight:700; color:var(--text-primary); }
+.diet-calorie-meta .kcal-over { color:#ef4444; font-weight:700; }
+.diet-water-area { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.diet-water-cup { width:34px; height:34px; border-radius:12px; border:2px solid #e2e8f0; background:#f8fafc; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:16px; transition:var(--transition); }
+.diet-water-cup:hover { transform:scale(1.1); }
+.diet-water-cup.filled { background:linear-gradient(135deg,#38bdf8,#0ea5e9); border-color:#38bdf8; box-shadow:0 2px 8px rgba(56,189,248,0.35); }
+.diet-water-meta { font-size:12px; color:var(--text-secondary); }
+.diet-water-meta strong { color:var(--accent); font-size:16px; }
+.diet-week-chart { display:flex; align-items:flex-end; gap:10px; height:150px; padding:10px 4px 0; }
+.diet-day-col { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; height:100%; justify-content:flex-end; }
+.diet-day-bar-wrap { width:100%; max-width:44px; height:110px; display:flex; align-items:flex-end; justify-content:center; background:#f8fafc; border-radius:8px; padding:3px; }
+.diet-day-bar { width:100%; border-radius:6px; background:linear-gradient(180deg,#818cf8,#6366f1); transition:height .4s ease; min-height:3px; position:relative; }
+.diet-day-bar.over { background:linear-gradient(180deg,#f87171,#ef4444); }
+.diet-day-bar-label { font-size:9px; color:var(--text-muted); text-align:center; }
+.diet-day-bar-val { font-size:9px; font-weight:700; color:var(--text-secondary); }
+.diet-day-bar.today-bar { outline:2px solid var(--accent); outline-offset:2px; }
+.diet-summary-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:12px; margin-top:6px; }
+.diet-summary-item { background:#f8fafc; border-radius:10px; padding:12px 14px; }
+.diet-summary-label { font-size:11px; color:var(--text-muted); margin-bottom:4px; }
+.diet-summary-value { font-size:20px; font-weight:800; color:var(--text-primary); }
+.diet-summary-value small { font-size:12px; color:var(--text-muted); font-weight:400; }
+.diet-empty { text-align:center; padding:50px 20px; color:var(--text-muted); }
+.diet-empty-icon { font-size:44px; margin-bottom:10px; }
 </style>
 </head>
 <body>
@@ -449,15 +634,15 @@ body { font-family:"Segoe UI","微软雅黑","Microsoft YaHei",system-ui,sans-se
       <span class="nav-label">今日待办</span>
       <span class="nav-badge" id="badge-daily">0</span>
     </div>
-    <div class="nav-item" data-tab="midterm" onclick="switchTab('midterm')">
+<div class="nav-item" data-tab="midterm" onclick="switchTab('midterm')">
       <span class="nav-icon">📅</span>
       <span class="nav-label">月度周期</span>
       <span class="nav-badge" id="badge-midterm">0</span>
     </div>
-    <div class="nav-item" data-tab="longterm" onclick="switchTab('longterm')">
+    <div class="nav-item" data-tab="special" onclick="switchTab('special')">
       <span class="nav-icon">🎯</span>
       <span class="nav-label">专项任务</span>
-      <span class="nav-badge" id="badge-longterm">0</span>
+      <span class="nav-badge" id="badge-special">0</span>
     </div>
     <div class="nav-divider"></div>
     <div class="nav-item" data-tab="booknotes" onclick="switchTab('booknotes')">
@@ -486,31 +671,38 @@ body { font-family:"Segoe UI","微软雅黑","Microsoft YaHei",system-ui,sans-se
       <span class="nav-label">信用卡管理</span>
       <span class="nav-badge" id="badge-creditcard">0</span>
     </div>
-    <div class="nav-item" data-tab="journal" onclick="switchTab('journal')">
-      <span class="nav-icon">📝</span>
-      <span class="nav-label">每日心语</span>
-      <span class="nav-badge" id="badge-journal">0</span>
+    <div class="nav-divider"></div>
+    <div class="nav-item" data-tab="sites" onclick="switchTab('sites')">
+      <span class="nav-icon">🔗</span>
+      <span class="nav-label">网站集合</span>
     </div>
   </div>
   <div class="sidebar-footer">
     <div id="sidebar-date"></div>
-    <div id="sync-status" style="font-size:10px;color:#f59e0b;margin-top:8px;">⏳ 检测中...</div>
+    <div id="sync-status" style="font-size:10px;color:#22c55e;margin-top:8px;">💾 本地模式</div>
     <div style="margin-top:8px;display:flex;flex-direction:column;gap:4px;">
-      <button class="btn-add-sm" style="width:100%;font-size:11px;padding:5px 0;" onclick="showTokenConfig()">☁️ 云端同步配置</button>
       <div style="display:flex;gap:4px;">
-        <button class="btn-add-sm" style="flex:1;font-size:10px;padding:4px 0;background:linear-gradient(135deg,#22c55e,#16a34a);" onclick="exportDataFile()">📤 导出</button>
-        <button class="btn-add-sm" style="flex:1;font-size:10px;padding:4px 0;background:linear-gradient(135deg,#8b5cf6,#7c3aed);" onclick="importDataFile()">📥 导入</button>
+        <button class="btn-add-sm" style="flex:1;font-size:10px;padding:4px 0;background:linear-gradient(135deg,#22c55e,#16a34a);" onclick="exportDataFile()">📤 导出备份</button>
+        <button class="btn-add-sm" style="flex:1;font-size:10px;padding:4px 0;background:linear-gradient(135deg,#8b5cf6,#7c3aed);" onclick="importDataFile()">📥 导入恢复</button>
       </div>
-      <div style="font-size:9px;color:var(--text-muted);line-height:1.3;">配置Token后数据自动云端同步<br>手机/电脑/平板 随时切换</div>
+      <div style="font-size:9px;color:var(--text-muted);line-height:1.3;">纯本地存储，数据不出本机<br>建议定期导出备份</div>
     </div>
   </div>
 </div>
 
 <!-- 右侧内容区 -->
 <div class="main">
+  <!-- 顶部折叠摘要栏（默认显示，点击展开下方详情） -->
+  <div class="top-summary" id="top-summary" onclick="toggleTopPanel()">
+    <span class="top-summary-arrow" id="top-summary-arrow">▼</span>
+    <span class="top-summary-date" id="top-summary-date"></span>
+    <span class="top-summary-time" id="top-summary-time">00:00:00</span>
+    <span class="top-summary-weather" id="top-summary-weather"></span>
+  </div>
+
   <!-- 顶部面板：日历+时钟 Bento卡片 -->
   <div class="top-panel" id="top-panel">
-    <div class="top-panel-inner">
+    <div class="top-panel-inner" id="top-panel-inner">
       <!-- 月历 Bento卡片 -->
       <div class="calendar-section">
         <div class="calendar-nav">
@@ -539,6 +731,10 @@ body { font-family:"Segoe UI","微软雅黑","Microsoft YaHei",system-ui,sans-se
           </div>
         </div>
         <div class="clock-toolbar" id="clock-controls"></div>
+      </div>
+      <!-- 天气卡片 -->
+      <div class="weather-section" id="weather-section" onclick="fetchWeather(true)" title="点击刷新天气">
+        <div class="weather-loading" id="weather-loading">天气加载中...</div>
       </div>
     </div>
   </div>
@@ -638,16 +834,30 @@ var DEFAULT_DATA = {
     { id:'m7', title:'确认期货账户利息到账（季度）', desc:'3/6/9月27日', priority:'important', status:'wait', progress:0, deadline:'', cycleDay:27, cycleLabel:'3/6/9月27日', cycleMonths:[3,6,9], milestones:[], aiAssist:'' }
   ],
   longterm: [],
+  specialTasks: [],  // 专项任务 { id, title, done, note, children:[...] } 支持无限层级
   monthlyCompleted: {}, // key: 'YYYY-MM-DD_itemId' -> true
   lastResetDate: '', // 上次重置日期，用于每日自动重置
+  lastResetMonth: '', // 上次重置月份（YYYY-MM），用于月度自动重置
   bookNotes: [],  // 读书笔记 {id, title, author, category, rating, status, startDate, finishDate, notes, createdAt}
   movieNotes: [],  // 影视笔记 {id, title, category, rating, status, startDate, finishDate, notes, createdAt}
   memos: [],       // 快捷便签 {id, content, color, createdAt, pinned}
   countdowns: [],  // 日期提醒 {id, title, date, icon, repeat, createdAt}
   creditCards: [], // 信用卡管理 {id, bankName, bankIcon, cardName, cardLevel, lastDigits, holderName, billingDay, dueDay, annualFee, feeWaiverType, feeWaiverCondition, feeWaiverCount, benefits:[{name, cycle}], status, createdAt}
-  journal: {},     // 每日心语 {'YYYY-MM-DD': {date, mood, content, savedAt}}
   deletedIds: []   // 已删除条目的id集合（防云端合并复活）
+  ,mealPlans: {}   // 每周菜单 { 'YYYY-Www': { '1': {breakfast:'', lunch:'', dinner:''}, ... }, shopping: {...} }
+  ,dietRecords: {} // 饮食记录 { 'YYYY-MM-DD': { meals:[{id,name,kcal,mealType,time}], water: 0 } }
 };
+
+
+/* ============================================================ */
+/* ===== 云端数据（一次性迁移快照，仅首次打开无本地数据时使用） ===== */
+/* ============================================================ */
+var INITIAL_CLOUD_DATA = {"daily":[{"id":"d1a","title":"\u5fae\u535a+X\u5e73\u53f0\u786e\u8ba4\u6570\u5b57\u8d27\u5e01\u9879\u76ee\u52a8\u6001\uff08\u65e9\uff09","desc":"\u68c0\u67e5\u5404\u9879\u76ee\u6700\u65b0\u516c\u544a\u3001\u793e\u533a\u8ba8\u8bba","priority":"important","category":"info","completed":true,"aiAssist":""},{"id":"d1b","title":"\u5fae\u535a+X\u5e73\u53f0\u786e\u8ba4\u6570\u5b57\u8d27\u5e01\u9879\u76ee\u52a8\u6001\uff08\u665a\uff09","desc":"\u68c0\u67e5\u5404\u9879\u76ee\u6700\u65b0\u516c\u544a\u3001\u793e\u533a\u8ba8\u8bba","priority":"important","category":"info","completed":false,"aiAssist":""},{"id":"d2","title":"Discord\u786e\u8ba4\u6700\u65b0\u52a8\u6001","desc":"\u5173\u6ce8\u9879\u76ee\u65b9Discord\u9891\u9053\u66f4\u65b0","priority":"important","category":"info","completed":true,"aiAssist":""},{"id":"d3","title":"A\u80a1/\u6e2f\u80a1\u6253\u65b0\u4fe1\u606f\u786e\u8ba4","desc":"\u786c\u6027\u622a\u6b62\uff1a\u6bcf\u65e5\u4e0a\u53489\u70b9\u524d","priority":"urgent","category":"info","completed":true,"aiAssist":"2026\u5e7408\u670825\u65e5 \u5317\u4ea4\u6240\u6253\u65b0\u901f\u62a5\n\n\u4eca\u65e5\u65e0\u5317\u4ea4\u6240\u65b0\u80a1\u7533\u8d2d\u3002\n\u65e0\u9700\u8d44\u91d1\u51c6\u5907\uff0c\u6b63\u5e38\u64cd\u4f5c\u5373\u53ef\u3002\n\n\u4e0b\u6b21\u6709\u65b0\u80a1\u65f6\u5c06\u81ea\u52a8\u63a8\u9001\u5206\u6790\u62a5\u544a\u3002"},{"id":"d4","title":"\u5e01\u5b89\u5e73\u53f0\u6253\u5361","desc":"","priority":"routine","category":"checkin","completed":false,"aiAssist":""},{"id":"d5","title":"Bybit\u5e73\u53f0\u6253\u5361","desc":"","priority":"routine","category":"checkin","completed":false,"aiAssist":""},{"id":"d6","title":"OKX\u5e73\u53f0\u6253\u5361","desc":"","priority":"routine","category":"checkin","completed":false,"aiAssist":""},{"id":"d7","title":"Bitget\u5e73\u53f0\u6253\u5361","desc":"","priority":"routine","category":"checkin","completed":false,"aiAssist":""},{"id":"d8","title":"Gate\u5e73\u53f0\u7b7e\u5230","desc":"","priority":"routine","category":"checkin","completed":false,"aiAssist":""},{"id":"d9","title":"\u7f51\u5546\u94f6\u884c\u6253\u5361\u7b7e\u5230","desc":"","priority":"routine","category":"checkin","completed":true,"aiAssist":""},{"id":"d10","title":"\u6dd8\u5b9d\u5b9d\u53ef\u68a6\u7b7e\u5230","desc":"","priority":"routine","category":"checkin","completed":true,"aiAssist":""},{"id":"d11","title":"\u7ffc\u5bb6\u4eba\u7b7e\u5230","desc":"","priority":"routine","category":"checkin","completed":true,"aiAssist":""},{"id":"d12","title":"\u77e5\u4e4e\u6253\u5361","desc":"","priority":"routine","category":"checkin","completed":true,"aiAssist":"\u3010\u9ec4\u91d1\u8d70\u52bf - 2026-08-25\u3011\n\u6700\u8fd1\u91d1\u4ef7\u7684\u6ce2\u52a8\u5e45\u5ea6\u633a\u5927\u7684\uff0c\u77ed\u671f\u65b9\u5411\u786e\u5b9e\u4e0d\u592a\u660e\u6717\uff0c\u7b49\u6d88\u606f\u9762\u518d\u6e05\u695a\u4e00\u70b9\u518d\u8bf4\u5427\uff0c\u4ed3\u4f4d\u91cd\u7684\u53ef\u4ee5\u9002\u5f53\u51cf\u4e00\u70b9\u964d\u98ce\u9669\u3002\n\n\u3010\u6bcf\u65e5\u60f3\u6cd5 - 2026-08-25\u3011\n\u7cbe\u795e\u8fd8\u4e0d\u9519\uff0c\u6bd4\u6628\u5929\u597d\u4e00\u4e9b\uff0c\u7761\u5f97\u4e0d\u592a\u597d\uff0c\u53ef\u80fd\u8ddf\u5929\u6c14\u6709\u5173\u7cfb\uff0c\u7ffb\u6765\u7ffb\u53bb\u7684\uff0c\u4eca\u5929\u5fc3\u60c5\u8fd8\u4e0d\u9519\uff0c\u4e3b\u8981\u662f\u5929\u6c14\u4e0d\u9519\uff0c\u633a\u8212\u670d\u7684\u3002\u8282\u594f\u8fd8\u884c\uff0c\u4e0d\u7b97\u592a\u7d27\uff0c\u521a\u597d\u80fd\u8ddf\u4e0a\u3002\u6bcf\u5929\u90fd\u5b66\u4e00\u53e5\u52b1\u5fd7\u7684\u8bdd\uff0c\u8c03\u8282\u4e0b\u81ea\u8eab\u7684\u5fc3\u60c5\uff1a\u5c71\u4e0d\u8f9e\u571f\uff0c\u6545\u80fd\u6210\u5176\u9ad8\uff1b\u6d77\u4e0d\u8f9e\u6c34\uff0c\u6545\u80fd\u6210\u5176\u6df1\u3002"},{"id":"d13","title":"\u6d77\u5996\u5e73\u53f0USDG\u5957\u5229","desc":"","priority":"important","category":"arbitrage","completed":false,"aiAssist":""},{"id":"d14","title":"\u7f51\u7403\u6325\u62cd\u7ec3\u4e60100\u6b21","desc":"","priority":"routine","category":"training","completed":true,"aiAssist":""},{"id":"d15","title":"\u5531\u6b4c\u7ec3\u4e60","desc":"","priority":"routine","category":"training","completed":true,"aiAssist":""},{"id":"d16","title":"\u4e00\u5b57\u80a9\u548c\u62c9\u4f38\u7ec3\u4e60","desc":"","priority":"routine","category":"training","completed":false,"aiAssist":""},{"id":"d17","title":"\u8179\u808c\u8bad\u7ec3","desc":"","priority":"routine","category":"training","completed":true,"aiAssist":""},{"id":"d18","title":"\u5403\u9c7c\u6cb9\u7b49\u8865\u5242","desc":"","priority":"routine","category":"health","completed":true,"aiAssist":""},{"id":"d19","title":"\u547c\u5438\u8bad\u7ec3","desc":"\u8ddf\u968f\u97f3\u9891\u8fdb\u884c\u547c\u5438\u8bad\u7ec3","priority":"routine","category":"health","completed":false,"aiAssist":"","mediaFile":"audio/breathing-training.mp3"},{"id":"d20","title":"\u51a5\u60f310\u5206\u949f","desc":"","priority":"routine","category":"health","completed":false,"aiAssist":""}],"tempTasks":[{"id":"x1786524417913h2n2","title":"\u5de5\u7a0b\u68c0\u67e5","desc":"","priority":"urgent","completed":false,"createdAt":"2026-08-12","aiAssist":"","isTemp":true,"tempDeadline":""},{"id":"x17871900462210pki","title":"\u623f\u5c4b\u4f30\u503c","desc":"","priority":"urgent","completed":false,"createdAt":"2026-08-20","aiAssist":"","isTemp":true,"tempDeadline":"","emailReminder":false},{"id":"x1787194008400debt","title":"\u623f\u5c4b\u6574\u7406","desc":"","priority":"urgent","completed":false,"createdAt":"2026-08-20","aiAssist":"","isTemp":true,"tempDeadline":"","emailReminder":false},{"id":"x1787207071865dqug","title":"\u627e\u88c5\u4fee\u516c\u53f8","desc":"","priority":"urgent","completed":false,"createdAt":"2026-08-20","aiAssist":"","isTemp":true,"tempDeadline":"","emailReminder":false},{"id":"x1787273154851d8n1","title":"8\u6708\u5e95\u5b89\u6392\u996d\u5e97","desc":"","priority":"urgent","completed":false,"createdAt":"2026-08-21","aiAssist":"","isTemp":true,"tempDeadline":"","emailReminder":false},{"id":"x1787456079207vexi","title":"\u9ec4\u91d1\u671f\u6743","desc":"","priority":"urgent","completed":true,"createdAt":"2026-08-23","aiAssist":"","isTemp":true,"tempDeadline":"","emailReminder":false}],"midterm":[{"id":"m1","title":"\u8fd8\u6d59\u5546\u94f6\u884c\u4fe1\u7528\u5361\uff08\u5c3e\u53f72038\uff09","desc":"","priority":"urgent","status":"done","progress":0,"cycleDay":1,"cycleLabel":"\u6bcf\u67081\u65e5","aiAssist":"","completed":false,"deadline":""},{"id":"m2","title":"\u4ed8\u6708\u79df\u8d39","desc":"","priority":"important","status":"done","progress":0,"cycleDay":1,"cycleLabel":"\u6bcf\u67081\u65e5","aiAssist":"","completed":false,"deadline":""},{"id":"m3","title":"\u786e\u8ba4\u671f\u8d27\u8d26\u6237\u5229\u606f\u5230\u8d26\uff08\u6708\u5ea6\uff09","desc":"","priority":"important","status":"done","progress":0,"cycleDay":9,"cycleLabel":"\u6bcf\u67089\u65e5","aiAssist":"","completed":false,"deadline":""},{"id":"m4","title":"\u5de5\u5546\u94f6\u884c\u9886\u8c46\u5b50","desc":"\u65e9\u4e0a10\u70b9","priority":"routine","status":"done","progress":0,"cycleDay":10,"cycleLabel":"\u6bcf\u670810\u65e5","aiAssist":"","completed":false,"deadline":""},{"id":"m5","title":"\u6d59\u5546\u94f6\u884c\u7acb\u51cf\u91d1\u9886\u53d6","desc":"","priority":"routine","status":"done","progress":0,"cycleDay":10,"cycleLabel":"\u6bcf\u670810\u65e5","aiAssist":"","completed":false,"deadline":""},{"id":"m6","title":"\u8fd8\u6c11\u751f\u94f6\u884c\u4fe1\u7528\u5361","desc":"","priority":"urgent","status":"done","progress":0,"cycleDay":22,"cycleLabel":"\u6bcf\u670822\u65e5","aiAssist":"","completed":false,"deadline":""},{"id":"m7","title":"\u786e\u8ba4\u671f\u8d27\u8d26\u6237\u5229\u606f\u5230\u8d26\uff08\u5b63\u5ea6\uff09","desc":"3/6/9\u670827\u65e5","priority":"important","status":"wait","progress":0,"cycleDay":27,"cycleLabel":"3/6/9\u670827\u65e5","cycleMonths":[3,6,9],"aiAssist":"","completed":false,"deadline":""}],"longterm":[],"monthlyCompleted":{"2026-08-22_m6":true},"lastResetDate":"2026-08-25","_lastModified":"2026-08-25T00:00:00.000Z","memos":[{"id":"x1787187260256en2z","content":"\u53bb\u6210\u672c\u9ad8\uff0c\u4f46\u662f\u98ce\u9669\u5c0f\u7684\u5730\u65b9\uff0c\u7a33\u5b9a\u624d\u662f\u6700\u597d\u7684\u6295\u8d44\u73af\u5883\uff0c\u4f4e\u6210\u672c\u4e0d\u662f","color":"yellow","createdAt":"08/20 08:54","pinned":false},{"id":"x1787212388319o7jr","content":"\u5728\u535a\u5f08\u8bba\u4e0a\uff0c\u6709\u4e00\u4e2a\u7ecf\u5178\u7684\u7ed3\u8bba\uff1a\u5728\u91cd\u590d\u535a\u5f08\u4e2d\uff0c\u521d\u59cb\u62b1\u6709\u5584\u610f\uff0c\u4e4b\u540e\u7528\u5bf9\u65b9\u53cd\u9988\u7684\u65b9\u5f0f\u8fdb\u884c\u5bf9\u7b49\u53cd\u9988\uff0c\u8fd9\u662f\u6700\u4f73\u7b56\u7565\u3002\u59cb\u4e8e\u5584\u610f\uff0c\u660e\u786e\u5e95\u7ebf\uff0c\u7ec8\u4e8e\u5bbd\u5bb9\u3002  \u540c\u6837\u7684\uff0c\u5982\u679c\u662f\u4fe1\u606f\u4e0d\u5168\u7684\u975e\u5bf9\u79f0\u535a\u5f08\uff0c\u5c24\u5176\u662f\u5bf9\u4e8e\u96f6\u6210\u672c\u6307\u8d23\u7684\u60c5\u51b5\u65f6\uff0c\u6700\u4f73\u7b56\u7565\u662f\u5c31\u6309\u7167\u88ab\u6307\u8d23\u7684\u65b9\u5f0f\u53bb\u505a\uff0c\u4f8b\u5982\u522b\u4eba\u6307\u8d23\u4f60\u201c\u4e3a\u4ec0\u4e48\u5bf9\u522b\u4eba\u5927\u65b9\u504f\u504f\u5bf9\u6211\u541d\u556c\u201d\u65f6\uff0c\u4f60\u5c31\u5e94\u8be5\u53d8\u5f97\u541d\u556c\u3002\u80cc\u540e\u7684\u539f\u56e0\u7b80\u5355\u7684\u8fd1\u4e4e\u76f4\u767d\uff1a\u8fd9\u79cd\u6307\u8d23\u901a\u5e38\u662f\u5904\u4e8e\u7d22\u53d6\u6216\u8005\u63a0\u593a\u7684\u76ee\u7684\uff0c\u5e76\u4e14\u76f8\u5f53\u4e8e\u8bf4\u5bf9\u65b9\u5c06\u4f60\u5df2\u7ecf\u4ed8\u51fa\u7684\u90e8\u5206\u6548\u7528\u89c6\u4e3a\u96f6\u3002","color":"yellow","createdAt":"08/20 15:53","pinned":false},{"id":"x1787531880740jvd8","content":"\u4f60\u63d0\u4f9b\u7684\u670d\u52a1\u79bb\u7ed3\u679c\u8d8a\u8fd1\u4ed8\u8d39\u610f\u613f\u548c\u91d1\u989d\u8d8a\u9ad8\u3002\u6211\u4eec\u5e73\u65f6\u4e0d\u613f\u63a5\u53d7\u6216\u8005\u4e0d\u613f\u4ed8\u8d39\uff0c\u672c\u8d28\u4e0a\u662f\u60f3\u8c61\u4e0d\u51fa\u7ed3\u679c\u6216\u8005\u5f53\u4e0b\u53ea\u80fd\u770b\u5230\u8fc7\u7a0b\u3002","color":"yellow","createdAt":"08/24 08:38","pinned":false}],"deletedIds":["x178660039953476k8","test_002","test_003","test_001","x1786599801418ikyg"],"countdowns":[{"id":"x1786607039724037s","title":"\u548c\u5b9d\u604b\u7231\u5f00\u59cb\u7684\u65e5\u5b50","date":"2025-07-28","icon":"\ud83d\udc95","repeat":true,"createdAt":"2026-08-13"}],"movieNotes":[{"id":"x1787557341877dyut","title":"\u6b22\u8fce\u6765\u9f99\u9910\u5385","category":"\u7535\u5f71","status":"done","rating":4,"startDate":"2026-08-23","finishDate":"2026-08-23","notes":"\u6574\u90e8\u7535\u5f71\u770b\u4e0b\u6765\uff0c\u611f\u89e6\u5176\u5b9e\u633a\u591a\u7684\u3002\u867d\u7136\u53cd\u6218\u662f\u7b2c\u4e00\u4e3b\u9898\uff0c\u4f46\u5bf9\u6211\u6765\u8bf4\uff0c\u6700\u5927\u7684\u75db\u70b9\u5c31\u662f\u90a3\u79cd\u7edd\u671b\u611f\u3002\u771f\u7684\u53ea\u6709\u957f\u5927\u4e86\uff0c\u81ea\u5df1\u53bb\u63a5\u89e6\u4e86\uff0c\u8fd9\u4e2a\u793e\u4f1a\u7684\u53d1\u5c55\u4e0d\u662f\u7b26\u5408\u6211\u4eec\u7684\u60f3\u8c61\u7684\u3002\u53ef\u80fd\u662f\u56fd\u5185\u7684\u73af\u5883\u7ed9\u4e86\u592a\u5927\u7684\u89c4\u5219\u611f\uff0c\u540c\u6837\u7684\u4e5f\u6709\u6781\u5927\u7684\u5b89\u5168\u611f\uff0c\u4eff\u4f5b\u53ea\u8981\u6309\u7167\u793e\u4f1a\u65e2\u5b9a\u89c4\u5219\u53bb\u505a\uff0c\u5c31\u80fd\u6d3b\u7684\u5f88\u597d\u3002\u8fd9\u6837\u7684\u793e\u4f1a\u517b\u5927\u4e86\u592a\u591a\u7684\u5de8\u5a74\uff0c\u4e0d\u9700\u8981\u601d\u8003\uff0c\u4e00\u5207\u90fd\u4f1a\u5f88\u597d\u3002\u4f46\u662f\u65f6\u4ee3\u5df2\u7ecf\u53d8\u4e86\uff0c\u4e0d\u518d\u84b8\u84b8\u5411\u4e0a\u7684\u793e\u4f1a\uff0c\u6ca1\u6cd5\u7ed9\u6240\u6709\u4eba\u4fdd\u5e95\uff0c\u4e5f\u6ca1\u6cd5\u8ba9\u6240\u6709\u4eba\u6709\u996d\u5403\uff0c\u66f4\u591a\u7684\u4eba\u8981\u9760\u81ea\u5df1\u7684\u52aa\u529b\u53bb\u6e29\u9971\uff0c\u8fd9\u662f\u672a\u6765\u8d8a\u6765\u8d8a\u591a\u4eba\u8981\u53bb\u601d\u8003\u7684\u95ee\u9898\uff0c\u65e0\u8bba\u662f\u4e3b\u52a8\u8fd8\u662f\u88ab\u52a8\u3002\n\u56de\u5230\u81ea\u8eab\uff0cF\u6240\u7684\u4e8b\u4ef6\u8ba9\u6211\u77e5\u9053\u4e86\u8fd9\u4e2a\u4e16\u754c\u7684\u89c4\u5219\uff0c\u6ca1\u6709\u4ec0\u4e48\u662f\u6743\u5a01\uff0c\u4e5f\u6ca1\u6709\u4ec0\u4e48\u662f\u4e00\u5b9a\u7684\uff0c\u6240\u6709\u5149\u9c9c\u4eae\u4e3d\u7684\u89d2\u8272\uff0c\u5728\u5229\u76ca\u9762\u524d\uff0c\u5176\u5b9e\u90fd\u662f\u53ef\u4ee5\u4e0d\u8981\u8138\u7684\u3002\u5e74\u85aa\u4e0a\u4ebf\u7684\u5f8b\u5e08\uff0c\u53ea\u4e0d\u8fc7\u662f\u4e00\u4e2a\u767d\u624b\u5957\uff0c\u6ca1\u6709\u4ec0\u4e48\u540e\u679c\u51fa\u73b0\uff0c\u4eff\u4f5b\u5927\u5bb6\u5df2\u7ecf\u4e60\u4ee5\u4e3a\u5e38\u3002\u53ef\u80fd\u8fd9\u5c31\u662f\u8d44\u672c\u4e3b\u4e49\u5427\uff0c\u53ea\u770b\u8d5a\u591a\u5c11\uff0c\u4e0d\u770b\u826f\u5fc3\u3002\n\u54ea\u6015\u770b\u4e86\u8fd9\u4e2a\u7535\u5f71\uff0c\u6211\u56de\u5934\u53bb\u770b\uff0c\u4f9d\u65e7\u89c9\u5f97\u81ea\u5df1\u53ea\u80fd\u81ea\u4fdd\uff0c\u65e0\u6cd5\u53bb\u62ef\u6551\u4ed6\u4eba\u3002\u54ea\u6015\u662f\u73b0\u5728\uff0c\u8ba9\u6211\u7ed9\u522b\u4eba\u505a\u6295\u8d44\u5efa\u8bae\u3001\u6216\u8005\u662f\u5e2e\u52a9\u4ed6\u4eba\uff0c\u5982\u679c\u6ca1\u6709\u5229\u76ca\u5728\u5176\u4e2d\uff0c\u6211\u5f88\u96be\u53c2\u4e0e\u8fd9\u6837\u7684\u56e0\u679c\u3002\u6ca1\u6709\u53cd\u601d\uff0c\u6216\u8bb8\u8fd9\u624d\u662f\u771f\u5b9e\u7684\u60f3\u901a\u900f\u7684\u81ea\u5df1\uff0c\u5982\u679c\u5f98\u5f8a\uff0c\u53cd\u800c\u4e0d\u597d\u3002","createdAt":"2026-08-24"}],"bookNotes":[],"creditCards":[]};
+
+/* ============================================================ */
+/* ===== 本地AI辅助数据（由每日脚本自动写入，勿手动修改） ===== */
+/* ============================================================ */
+var LOCAL_AI_DATA = {"daily": [{"id": "d12", "aiAssist": "【黄金走势 - 2026-10-27】\n现在看黄金最近一直在高位来回震荡，不过后面方向还不太确定。我的想法是：重点看美联储的态度和美元的脸色，所以耐心比什么都重要，先看清方向。\n\n【每日想法 - 2026-10-27】\n昨天还挺累的，今天起来反而睡得挺沉的，一觉到天亮，早上头脑清醒。状态上，精神还行，脑子转得动，心里有点小期待。又是阴天，人都懒了。工作方面，事情还挺多的，一件一件慢慢来吧。行了，不聊了，该干嘛干嘛去，今天也要加油呀。", "updateTime": "2026-10-27T08:30:04.388733"}, {"id": "d3", "aiAssist": "2026年10月27日 北交所打新速报\n\n今日无北交所新股申购。\n无需资金准备，正常操作即可。\n\n下次有新股时将自动推送分析报告。", "updateTime": "2026-10-27T07:00:02.153872"}]};
 
 var STORAGE_KEY = 'workbench_v4'; // 旧版localStorage key（兼容迁移）
 
@@ -658,34 +868,60 @@ function getTodayStr() {
 function genId() { return 'x'+Date.now()+Math.random().toString(36).slice(2,6); }
 
 /* ============================================================ */
-/* ===== 云端数据层（Gist + localStorage缓存） ===== */
+/* ===== 本地数据层（localStorage 纯本地存储） ===== */
 /* ============================================================ */
-var GIST_ID = '04314a171c59ab0c5e1d22e9858b4db1';
-var GIST_FILENAME = 'workbench_data.json';
-var GIST_API = 'https://api.github.com/gists/' + GIST_ID;
-var LS_CACHE_KEY = 'workbench_cloud_cache'; // localStorage缓存key
-var LS_TOKEN_KEY = 'workbench_github_token'; // Token存储key
-var SYNC_SERVICE_URL = 'http://127.0.0.1:8900/sync'; // 本地同步服务（备用）
-var cloudSyncing = false;
-var lastCloudSync = null;
-
-function getGitHubToken() {
-  // 兼容旧key：早期版本用 github_token，新版用 workbench_github_token
-  return localStorage.getItem(LS_TOKEN_KEY) || localStorage.getItem('github_token') || '';
-}
-
-function setGitHubToken(token) {
-  localStorage.setItem(LS_TOKEN_KEY, token);
-}
+var LS_CACHE_KEY = 'workbench_cloud_cache'; // localStorage缓存key（沿用旧key以兼容已有数据）
+var MIGRATE_FLAG_KEY = 'wb_migrated_v1_20260825'; // 一次性迁移标记
+var PRE_MIGRATE_BACKUP_KEY = 'wb_pre_migrate_backup_20260825'; // 迁移前本地数据备份
 
 function loadData() {
-  // 优先读localStorage缓存
-  var raw = localStorage.getItem(LS_CACHE_KEY);
-  if (raw) { try { return JSON.parse(raw); } catch(e) {} }
-  // 兜底用旧key
-  var old = localStorage.getItem(STORAGE_KEY);
-  if (old) { try { var d = JSON.parse(old); localStorage.setItem(LS_CACHE_KEY, old); return d; } catch(e) {} }
-  return JSON.parse(JSON.stringify(DEFAULT_DATA));
+  // 本地AI辅助数据合并：将脚本写入的内嵌数据合并进 daily 的 aiAssist（本地数据优先，不覆盖用户已有内容）
+  var result = null;
+  // 迁移标记：若本地从未导入过内置云端数据，则自动导入一次（并备份旧数据，不丢数据）
+  var migrated = false;
+  try { migrated = localStorage.getItem(MIGRATE_FLAG_KEY) === '1'; } catch(e) {}
+  var hasCloud = (typeof INITIAL_CLOUD_DATA !== 'undefined' && INITIAL_CLOUD_DATA && INITIAL_CLOUD_DATA.daily);
+  if (hasCloud && !migrated) {
+    try {
+      var cur = localStorage.getItem(LS_CACHE_KEY) || localStorage.getItem(STORAGE_KEY);
+      if (cur) localStorage.setItem(PRE_MIGRATE_BACKUP_KEY, cur); // 备份迁移前的本地数据
+    } catch(e) {}
+    var d = JSON.parse(JSON.stringify(INITIAL_CLOUD_DATA));
+    try {
+      localStorage.setItem(LS_CACHE_KEY, JSON.stringify(d));
+      localStorage.setItem(MIGRATE_FLAG_KEY, '1');
+    } catch(e) {}
+    result = d;
+  } else {
+    // 已迁移或内置数据不可用：优先读localStorage缓存
+    var raw = localStorage.getItem(LS_CACHE_KEY);
+    if (raw) { try { result = JSON.parse(raw); } catch(e) {} }
+    if (!result) {
+      // 兜底用旧key
+      var old = localStorage.getItem(STORAGE_KEY);
+      if (old) { try { var d2 = JSON.parse(old); localStorage.setItem(LS_CACHE_KEY, old); result = d2; } catch(e) {} }
+    }
+    if (!result) result = JSON.parse(JSON.stringify(DEFAULT_DATA));
+  }
+  // 合并本地AI数据（内嵌块）到 daily 的 aiAssist
+  if (typeof LOCAL_AI_DATA !== 'undefined' && LOCAL_AI_DATA && LOCAL_AI_DATA.daily) {
+    try {
+      for (var i = 0; i < LOCAL_AI_DATA.daily.length; i++) {
+        var lai = LOCAL_AI_DATA.daily[i];
+        if (!lai || !lai.id) continue;
+        for (var j = 0; j < result.daily.length; j++) {
+          if (result.daily[j].id === lai.id) {
+            if (lai.aiAssist && (!result.daily[j].aiAssist || lai.updateTime > (result.daily[j].aiUpdateTime || ''))) {
+              result.daily[j].aiAssist = lai.aiAssist;
+              result.daily[j].aiUpdateTime = lai.updateTime || '';
+            }
+            break;
+          }
+        }
+      }
+    } catch(e) {}
+  }
+  return result;
 }
 
 var appData = loadData();
@@ -693,419 +929,9 @@ var appData = loadData();
 function saveData(data) {
   // 写入时间戳
   data._lastModified = new Date().toISOString();
-  // 1. 写localStorage缓存（离线可用）
+  // 写localStorage（纯本地，数据不出本机）
   localStorage.setItem(LS_CACHE_KEY, JSON.stringify(data));
   localStorage.setItem('workbench_save_time', data._lastModified);
-  // 2. 推送到Gist云端（智能合并模式：推送前先拉取云端，字段级合并后再推）
-  syncToGist(data);
-  // 3. 推送到本地同步服务（如果可用，供邮件脚本读取）
-  syncToLocalService(data);
-}
-
-/* ===== Gist 云端同步 ===== */
-
-/* 智能合并：将本地数据与云端数据字段级合并，确保不丢失任何端的数据 */
-function mergeData(local, cloud) {
-  if (!cloud || !cloud.daily) return local;
-  if (!local || !local.daily) return cloud;
-
-  var merged = JSON.parse(JSON.stringify(local)); // 以本地为基底
-
-  // 同步已有条目的文本字段（title/desc/cycleLabel/priority等）：
-  // 云端有值且与本地不同时，采用"较新者覆盖"策略
-  function syncItemFields(localItem, cloudItem) {
-    if (!cloudItem) return;
-    // 需要同步的字段列表（不含id/createdAt/completed/status等状态字段）
-    var fields = ['title','desc','priority','cycleLabel','cycleDay','icon','repeat','color','progress','deadline','category','rating','startDate','endDate','mediaFile'];
-    for (var fi = 0; fi < fields.length; fi++) {
-      var f = fields[fi];
-      if (cloudItem[f] !== undefined && cloudItem[f] !== localItem[f]) {
-        localItem[f] = cloudItem[f];
-      }
-    }
-  }
-
-  // --- 合并 daily 任务（以id为key）---
-  var cloudDailyMap = {};
-  for (var i = 0; i < cloud.daily.length; i++) cloudDailyMap[cloud.daily[i].id] = cloud.daily[i];
-
-  // 跨日重置判断：如果本地已重置到新日期，云端的完成状态不应"复活"
-  var localResetDate = local.lastResetDate || '';
-  var cloudResetDate = cloud.lastResetDate || '';
-  var sameDay = localResetDate === cloudResetDate && localResetDate !== '';
-
-  for (var i = 0; i < merged.daily.length; i++) {
-    var item = merged.daily[i];
-    var cloudItem = cloudDailyMap[item.id];
-    if (cloudItem) {
-      // 完成状态合并：只有同一日期内才合并完成状态（防止跨日重置被云端旧状态覆盖）
-      if (sameDay && cloudItem.completed && !item.completed) item.completed = true;
-      // aiAssist：AI脚本是唯一写入者，云端有不同值时直接用云端（避免本地旧值覆盖AI新值）
-      if (cloudItem.aiAssist && cloudItem.aiAssist !== item.aiAssist) {
-        item.aiAssist = cloudItem.aiAssist;
-      }
-      // 同步文本字段
-      syncItemFields(item, cloudItem);
-    }
-  }
-
-  // 云端有但本地没有的任务（另一设备新添加的）→ 追加到本地
-  var localDailyIds = {};
-  for (var i = 0; i < merged.daily.length; i++) localDailyIds[merged.daily[i].id] = true;
-  for (var id in cloudDailyMap) {
-    if (!localDailyIds[id]) merged.daily.push(cloudDailyMap[id]);
-  }
-
-  // --- 合并 tempTasks（以id为key）---
-  var cloudTempMap = {};
-  for (var i = 0; i < (cloud.tempTasks||[]).length; i++) cloudTempMap[cloud.tempTasks[i].id] = cloud.tempTasks[i];
-  for (var i = 0; i < (merged.tempTasks||[]).length; i++) {
-    var t = merged.tempTasks[i];
-    var ct = cloudTempMap[t.id];
-    if (ct) {
-      if (ct.completed && !t.completed) t.completed = true;
-      // emailReminder：云端有值则同步（用户在另一设备可能刚设置了提醒）
-      if (ct.emailReminder !== undefined && ct.emailReminder !== t.emailReminder) t.emailReminder = ct.emailReminder;
-      syncItemFields(t, ct);
-    }
-  }
-  var localTempIds = {};
-  for (var i = 0; i < (merged.tempTasks||[]).length; i++) localTempIds[merged.tempTasks[i].id] = true;
-  for (var id in cloudTempMap) {
-    if (!localTempIds[id]) (merged.tempTasks||(merged.tempTasks=[])).push(cloudTempMap[id]);
-  }
-
-  // --- 合并 midterm（月度周期任务，以id为key）---
-  var cloudMidMap = {};
-  for (var i = 0; i < (cloud.midterm||[]).length; i++) cloudMidMap[cloud.midterm[i].id] = cloud.midterm[i];
-  for (var i = 0; i < (merged.midterm||[]).length; i++) {
-    var m = merged.midterm[i];
-    var cm = cloudMidMap[m.id];
-    if (cm) {
-      if (cm.status === 'done' && m.status !== 'done') m.status = 'done';
-      syncItemFields(m, cm);
-    }
-  }
-  var localMidIds = {};
-  for (var i = 0; i < (merged.midterm||[]).length; i++) localMidIds[merged.midterm[i].id] = true;
-  for (var id in cloudMidMap) {
-    if (!localMidIds[id]) (merged.midterm||(merged.midterm=[])).push(cloudMidMap[id]);
-  }
-
-  // --- 合并 longterm（长期事项，以id为key）---
-  var cloudLtMap = {};
-  for (var i = 0; i < (cloud.longterm||[]).length; i++) cloudLtMap[cloud.longterm[i].id] = cloud.longterm[i];
-  // 先同步已有条目的字段
-  for (var i = 0; i < (merged.longterm||[]).length; i++) {
-    var lt = merged.longterm[i];
-    var clt = cloudLtMap[lt.id];
-    if (clt) syncItemFields(lt, clt);
-  }
-  for (var id in cloudLtMap) {
-    var found = false;
-    for (var i = 0; i < (merged.longterm||[]).length; i++) {
-      if (merged.longterm[i].id === id) { found = true; break; }
-    }
-    if (!found) (merged.longterm||(merged.longterm=[])).push(cloudLtMap[id]);
-  }
-
-  // --- 合并 monthlyCompleted（月度任务完成记录，并集）---
-  if (cloud.monthlyCompleted) {
-    merged.monthlyCompleted = merged.monthlyCompleted || {};
-    for (var key in cloud.monthlyCompleted) {
-      if (!merged.monthlyCompleted[key]) merged.monthlyCompleted[key] = cloud.monthlyCompleted[key];
-    }
-  }
-
-  // --- lastResetDate：取较新的日期 ---
-  if (cloud.lastResetDate && cloud.lastResetDate > (merged.lastResetDate || '')) {
-    merged.lastResetDate = cloud.lastResetDate;
-  }
-
-  // --- 合并 bookNotes（读书笔记，以id为key）---
-  if (cloud.bookNotes && cloud.bookNotes.length) {
-    if (!merged.bookNotes) merged.bookNotes = [];
-    // 同步已有条目的字段
-    var cloudBookMap = {};
-    for (var i = 0; i < cloud.bookNotes.length; i++) cloudBookMap[cloud.bookNotes[i].id] = cloud.bookNotes[i];
-    for (var i = 0; i < merged.bookNotes.length; i++) {
-      var cb = cloudBookMap[merged.bookNotes[i].id];
-      if (cb) syncItemFields(merged.bookNotes[i], cb);
-    }
-    var localBookIds = {};
-    for (var i = 0; i < merged.bookNotes.length; i++) localBookIds[merged.bookNotes[i].id] = true;
-    for (var i = 0; i < cloud.bookNotes.length; i++) {
-      if (!localBookIds[cloud.bookNotes[i].id]) merged.bookNotes.push(cloud.bookNotes[i]);
-    }
-  }
-
-  // --- 合并 movieNotes（影视笔记，以id为key）---
-  if (cloud.movieNotes && cloud.movieNotes.length) {
-    if (!merged.movieNotes) merged.movieNotes = [];
-    // 同步已有条目的字段
-    var cloudMovieMap = {};
-    for (var i = 0; i < cloud.movieNotes.length; i++) cloudMovieMap[cloud.movieNotes[i].id] = cloud.movieNotes[i];
-    for (var i = 0; i < merged.movieNotes.length; i++) {
-      var cm = cloudMovieMap[merged.movieNotes[i].id];
-      if (cm) syncItemFields(merged.movieNotes[i], cm);
-    }
-    var localMovieIds = {};
-    for (var i = 0; i < merged.movieNotes.length; i++) localMovieIds[merged.movieNotes[i].id] = true;
-    for (var i = 0; i < cloud.movieNotes.length; i++) {
-      if (!localMovieIds[cloud.movieNotes[i].id]) merged.movieNotes.push(cloud.movieNotes[i]);
-    }
-  }
-
-  // --- 合并 memos（便签，以id为key）---
-  if (cloud.memos && cloud.memos.length) {
-    if (!merged.memos) merged.memos = [];
-    // 同步已有条目的字段
-    var cloudMemoMap = {};
-    for (var i = 0; i < cloud.memos.length; i++) cloudMemoMap[cloud.memos[i].id] = cloud.memos[i];
-    for (var i = 0; i < merged.memos.length; i++) {
-      var cm = cloudMemoMap[merged.memos[i].id];
-      if (cm) syncItemFields(merged.memos[i], cm);
-    }
-    var localMemoIds = {};
-    for (var i = 0; i < merged.memos.length; i++) localMemoIds[merged.memos[i].id] = true;
-    for (var i = 0; i < cloud.memos.length; i++) {
-      if (!localMemoIds[cloud.memos[i].id]) merged.memos.push(cloud.memos[i]);
-    }
-  }
-
-  // --- 合并 countdowns（倒计时，以id为key）---
-  if (cloud.countdowns && cloud.countdowns.length) {
-    if (!merged.countdowns) merged.countdowns = [];
-    // 同步已有条目的字段
-    var cloudCdMap = {};
-    for (var i = 0; i < cloud.countdowns.length; i++) cloudCdMap[cloud.countdowns[i].id] = cloud.countdowns[i];
-    for (var i = 0; i < merged.countdowns.length; i++) {
-      var cc = cloudCdMap[merged.countdowns[i].id];
-      if (cc) syncItemFields(merged.countdowns[i], cc);
-    }
-    var localCdIds = {};
-    for (var i = 0; i < merged.countdowns.length; i++) localCdIds[merged.countdowns[i].id] = true;
-    for (var i = 0; i < cloud.countdowns.length; i++) {
-      if (!localCdIds[cloud.countdowns[i].id]) merged.countdowns.push(cloud.countdowns[i]);
-    }
-  }
-
-  // --- 合并 journal（心语，以date为key）---
-  if (cloud.journal) {
-    if (!merged.journal) merged.journal = {};
-    for (var dateKey in cloud.journal) {
-      if (!merged.journal[dateKey]) merged.journal[dateKey] = cloud.journal[dateKey];
-    }
-  }
-
-  // --- 合并 deletedIds（并集，用于过滤已删除条目）---
-  merged.deletedIds = merged.deletedIds || [];
-  if (cloud.deletedIds && cloud.deletedIds.length) {
-    for (var i = 0; i < cloud.deletedIds.length; i++) {
-      if (merged.deletedIds.indexOf(cloud.deletedIds[i]) < 0) merged.deletedIds.push(cloud.deletedIds[i]);
-    }
-  }
-  // 用 deletedIds 过滤所有数组类型，防止已删除条目被云端旧数据复活
-  var _deletedSet = {};
-  for (var i = 0; i < (merged.deletedIds||[]).length; i++) _deletedSet[merged.deletedIds[i]] = true;
-  function _filterDeleted(arr) {
-    if (!arr || !arr.length) return arr;
-    var out = [];
-    for (var i = 0; i < arr.length; i++) {
-      if (arr[i] && arr[i].id && !_deletedSet[arr[i].id]) out.push(arr[i]);
-      else if (arr[i] && !arr[i].id) out.push(arr[i]); // 无id的保留
-    }
-    return out;
-  }
-  merged.daily = _filterDeleted(merged.daily);
-  merged.tempTasks = _filterDeleted(merged.tempTasks);
-  merged.midterm = _filterDeleted(merged.midterm);
-  merged.longterm = _filterDeleted(merged.longterm);
-  merged.bookNotes = _filterDeleted(merged.bookNotes);
-  merged.movieNotes = _filterDeleted(merged.movieNotes);
-  merged.memos = _filterDeleted(merged.memos);
-  merged.countdowns = _filterDeleted(merged.countdowns);
-
-  // --- 时间戳：取较新者，再更新为当前时间 ---
-  var now = new Date().toISOString();
-  var cloudTime = cloud._lastModified || '';
-  var localTime = local._lastModified || '';
-  merged._lastModified = now;
-
-  return merged;
-}
-
-/* syncToGist: 推送前先拉取云端数据，智能合并后再推送（根治数据覆盖问题） */
-function syncToGist(data) {
-  var token = getGitHubToken();
-  if (!token) {
-    updateSyncStatus('cloud-no-token');
-    return;
-  }
-  if (cloudSyncing) return; // 防止并发
-  cloudSyncing = true;
-
-  // 步骤1：先拉取云端最新数据
-  loadFromGist(function(cloudData, err) {
-    if (cloudData && cloudData.daily) {
-      // 步骤2：智能合并本地与云端
-      var merged = mergeData(data, cloudData);
-      // 更新本地appData为合并结果（这样本地也有云端的新数据）
-      appData = merged;
-      localStorage.setItem(LS_CACHE_KEY, JSON.stringify(appData));
-      // 步骤3：推送合并后的数据
-      _doGistPush(merged);
-    } else {
-      // 云端拉取失败→不推了，避免用本地数据盲覆盖
-      cloudSyncing = false;
-      updateSyncStatus('cloud-error');
-      console.log('syncToGist: 云端拉取失败，放弃推送以避免覆盖');
-    }
-  });
-}
-
-/* 实际执行Gist PATCH推送 */
-function _doGistPush(data) {
-  var token = getGitHubToken();
-  var payload = {
-    description: 'GZT Workbench Data',
-    files: {}
-  };
-  payload.files[GIST_FILENAME] = {
-    content: JSON.stringify(data, null, 2)
-  };
-  try {
-    var xhr = new XMLHttpRequest();
-    xhr.open('PATCH', GIST_API, true);
-    xhr.setRequestHeader('Authorization', 'token ' + token);
-    xhr.setRequestHeader('Content-Type', 'application/json');
-    xhr.onreadystatechange = function() {
-      if (xhr.readyState === 4) {
-        cloudSyncing = false;
-        if (xhr.status >= 200 && xhr.status < 300) {
-          lastCloudSync = new Date();
-          updateSyncStatus('cloud-ok');
-        } else {
-          updateSyncStatus('cloud-error');
-          console.log('Gist sync error:', xhr.status, xhr.responseText);
-        }
-      }
-    };
-    xhr.send(JSON.stringify(payload));
-  } catch(e) {
-    cloudSyncing = false;
-    updateSyncStatus('cloud-error');
-  }
-}
-
-function loadFromGist(callback) {
-  var xhr = new XMLHttpRequest();
-  xhr.open('GET', GIST_API, true);
-  xhr.onreadystatechange = function() {
-    if (xhr.readyState === 4) {
-      if (xhr.status >= 200 && xhr.status < 300) {
-        try {
-          var gist = JSON.parse(xhr.responseText);
-          var content = gist.files[GIST_FILENAME].content;
-          var cloudData = JSON.parse(content);
-          callback(cloudData, null);
-        } catch(e) {
-          callback(null, '解析失败');
-        }
-      } else {
-        callback(null, 'HTTP ' + xhr.status);
-      }
-    }
-  };
-  xhr.send();
-}
-
-/* ===== 同步状态显示 ===== */
-function updateSyncStatus(state) {
-  var el = document.getElementById('sync-status');
-  if (!el) return;
-  switch(state) {
-    case 'cloud-ok':
-      el.textContent = '☁️ 云端已同步 ' + new Date().toLocaleTimeString('zh-CN');
-      el.style.color = '#22c55e'; break;
-    case 'cloud-no-token':
-      el.textContent = '⚠️ 未配置Token，仅本地';
-      el.style.color = '#f59e0b'; break;
-    case 'cloud-error':
-      el.textContent = '☁️ 云端同步失败';
-      el.style.color = '#ef4444'; break;
-    case 'cloud-loading':
-      el.textContent = '☁️ 正在同步...';
-      el.style.color = '#6366f1'; break;
-    case 'local-only':
-      el.textContent = '本地模式';
-      el.style.color = '#999'; break;
-  }
-}
-
-/* ===== 本地同步服务（备用） ===== */
-function syncToLocalService(data) {
-  var exportPayload = {
-    lastSync: new Date().toISOString(),
-    lastResetDate: data.lastResetDate || '',
-    appData: data,
-    uncompleted: getUncompletedTasks()
-  };
-  try {
-    fetch(SYNC_SERVICE_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(exportPayload)
-    }).catch(function() {});
-  } catch(e) {}
-}
-
-/* ===== Token配置界面 ===== */
-function showTokenConfig() {
-  var current = getGitHubToken();
-  var masked = current ? current.substring(0,8) + '...' : '未配置';
-  var html = '<div style="padding:16px;">' +
-    '<h3 style="margin-bottom:12px;">☁️ 云端同步配置</h3>' +
-    '<p style="font-size:13px;color:#666;margin-bottom:12px;">配置GitHub Token后，数据将自动同步到云端，任何设备都能访问。</p>' +
-    '<div class="form-group"><label>GitHub Token</label>' +
-    '<input id="f-github-token" type="password" value="' + (current||'') + '" placeholder="ghp_..." style="width:100%;padding:7px 10px;border:1px solid #ddd;border-radius:6px;font-size:14px;font-family:monospace;"></div>' +
-    '<p style="font-size:11px;color:#999;margin-top:8px;">当前: ' + masked + '<br>Token只存储在你的浏览器本地，不会泄露。</p>' +
-    '<div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end;">' +
-    '<button class="btn-cancel" onclick="closeAddModal()">取消</button>' +
-    '<button class="btn-confirm" onclick="saveToken()">保存</button>' +
-    '</div></div>';
-  document.getElementById('modal-title').textContent = '云端同步配置';
-  document.getElementById('modal-body').innerHTML = html;
-  document.getElementById('modal-save').style.display = 'none';
-  document.getElementById('modal-add').classList.add('show');
-}
-
-function saveToken() {
-  var token = document.getElementById('f-github-token').value.trim();
-  setGitHubToken(token);
-  closeAddModal();
-  if (token) {
-    updateSyncStatus('cloud-loading');
-    // 保存Token后先从云端拉取数据，避免用本地空数据覆盖云端
-    loadFromGist(function(cloudData, err) {
-      if (cloudData && cloudData.daily && cloudData.daily.length > 0) {
-        // 云端有数据 → 用云端数据覆盖本地
-        appData = cloudData;
-        localStorage.setItem(LS_CACHE_KEY, JSON.stringify(appData));
-        renderContent();
-        renderCalendar();
-        updateSyncStatus('cloud-ok');
-        alert('Token已保存！已从云端同步数据（' + cloudData.daily.length + '条日常任务）。');
-      } else {
-        // 云端无数据 → 推送本地数据到云端
-        syncToGist(appData);
-        alert('Token已保存！本地数据已推送到云端。');
-      }
-    });
-  } else {
-    updateSyncStatus('cloud-no-token');
-    alert('Token已清除，已切换到本地模式。');
-  }
 }
 
 /* ===== 导出/导入数据 ===== */
@@ -1917,151 +1743,14 @@ function deleteCreditCard(id) {
   document.getElementById('modal-confirm').classList.add('show');
 }
 
-
-/* ============================================================ */
-/* ===== 每日心语 ===== */
-/* ============================================================ */
-var JOURNAL_MOODS = [
-  { key:'great',     emoji:'😄', label:'超棒' },
-  { key:'good',      emoji:'🙂', label:'不错' },
-  { key:'normal',    emoji:'😐', label:'一般' },
-  { key:'tired',     emoji:'😮‍💨', label:'疲惫' },
-  { key:'stressed',  emoji:'😰', label:'焦虑' },
-  { key:'sad',       emoji:'😢', label:'低落' },
-  { key:'angry',     emoji:'😡', label:'生气' }
-];
-
-function renderJournal(area) {
-  if (!appData.journal) appData.journal = {};
-  area.innerHTML = '';
-
-  var today = getTodayStr();
-  var todayEntry = appData.journal[today] || { date: today, mood: '', content: '' };
-
-  // 今日心语区域
-  var todayBox = document.createElement('div');
-  todayBox.className = 'journal-today fade-in';
-
-  var dateDisplay = new Date().toLocaleDateString('zh-CN', { year:'numeric', month:'long', day:'numeric', weekday:'long' });
-
-  var moodHtml = '';
-  for (var i = 0; i < JOURNAL_MOODS.length; i++) {
-    var m = JOURNAL_MOODS[i];
-    var cls = todayEntry.mood === m.key ? ' active' : '';
-    moodHtml += '<button class="journal-mood-btn' + cls + '" onclick="selectJournalMood(\'' + m.key + '\')" title="' + m.label + '">' + m.emoji + '</button>';
-  }
-
-  todayBox.innerHTML =
-    '<div class="journal-date-header">' +
-      '<span class="journal-date-text">' + dateDisplay + '</span>' +
-    '</div>' +
-    '<div class="journal-mood-row">' +
-      '<span class="journal-mood-label">今天心情：</span>' +
-      '<div class="journal-mood-picker">' + moodHtml + '</div>' +
-      '<input type="hidden" id="journal-mood" value="' + (todayEntry.mood || '') + '">' +
-    '</div>' +
-    '<textarea class="journal-textarea" id="journal-content" placeholder="今天发生了什么？记录一下想法、感悟、收获..." oninput="autoSaveJournal()">' + esc(todayEntry.content || '') + '</textarea>' +
-    '<div class="journal-save-bar">' +
-      '<button class="btn-add-sm" style="padding:8px 20px;font-size:13px;" onclick="saveJournal()">💾 保存</button>' +
-    '</div>';
-
-  area.appendChild(todayBox);
-
-  // 历史记录
-  var dates = Object.keys(appData.journal).sort().reverse();
-  if (dates.length > 0) {
-    var historyTitle = document.createElement('div');
-    historyTitle.className = 'journal-history-title';
-    historyTitle.textContent = '历史心语';
-    area.appendChild(historyTitle);
-
-    for (var d = 0; d < dates.length; d++) {
-      var dateKey = dates[d];
-      var entry = appData.journal[dateKey];
-      if (!entry || (!entry.content && !entry.mood)) continue;
-
-      var moodEmoji = '';
-      for (var j = 0; j < JOURNAL_MOODS.length; j++) {
-        if (JOURNAL_MOODS[j].key === entry.mood) { moodEmoji = JOURNAL_MOODS[j].emoji; break; }
-      }
-
-      var dateText = new Date(dateKey + 'T00:00:00').toLocaleDateString('zh-CN', { year:'numeric', month:'long', day:'numeric', weekday:'long' });
-
-      var item = document.createElement('div');
-      item.className = 'journal-history-item fade-in';
-      item.innerHTML =
-        '<div class="journal-history-header">' +
-          '<span class="journal-history-date">' + esc(dateText) + '</span>' +
-          '<span class="journal-history-mood">' + moodEmoji + '</span>' +
-        '</div>' +
-        (entry.content ? '<div class="journal-history-content">' + esc(entry.content) + '</div>' : '');
-      area.appendChild(item);
-    }
-  }
-}
-
-function selectJournalMood(key) {
-  document.getElementById('journal-mood').value = key;
-  var btns = document.querySelectorAll('.journal-mood-btn');
-  for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
-  event.currentTarget.classList.add('active');
-  autoSaveJournal();
-}
-
-var _journalSaveTimer = null;
-function autoSaveJournal() {
-  if (_journalSaveTimer) clearTimeout(_journalSaveTimer);
-  _journalSaveTimer = setTimeout(saveJournal, 2000);
-}
-
-function saveJournal() {
-  var today = getTodayStr();
-  var mood = document.getElementById('journal-mood').value;
-  var content = document.getElementById('journal-content').value;
-  if (!appData.journal) appData.journal = {};
-  appData.journal[today] = { date: today, mood: mood, content: content, savedAt: new Date().toISOString() };
-  saveData(appData);
-}
-
-
-/* ===== 首次打开拉取云端数据 ===== */
+/* ===== 本地模式初始化（纯本地，无云端） ===== */
 function initCloudSync() {
-  var token = getGitHubToken();
-  var localTime = appData._lastModified || localStorage.getItem('workbench_save_time') || '';
-
-  if (!token) {
-    // 没有Token：仍从Gist拉取云端数据（Gist公开可读），用智能合并保留本地数据
-    // 拉取后不推送（没Token推不了），避免本地旧缓存掩盖AI每日更新的打新/知乎内容
-    updateSyncStatus('cloud-loading');
-    loadFromGist(function(cloudData, err) {
-      if (cloudData && cloudData.daily && cloudData.daily.length > 0) {
-        appData = mergeData(appData, cloudData);
-        localStorage.setItem(LS_CACHE_KEY, JSON.stringify(appData));
-        renderContent();
-        renderCalendar();
-      }
-      updateSyncStatus('cloud-no-token');
-    });
-    return;
+  // 纯本地模式：数据只存 localStorage，无需任何网络请求
+  var el = document.getElementById('sync-status');
+  if (el) {
+    el.textContent = '💾 本地模式';
+    el.style.color = '#22c55e';
   }
-
-  // 有Token：从云端拉取，使用智能合并（不再做"谁覆盖谁"的简单判断）
-  updateSyncStatus('cloud-loading');
-  loadFromGist(function(cloudData, err) {
-    if (cloudData && cloudData.daily && cloudData.daily.length > 0) {
-      // 智能合并：保留两端的完成状态、aiAssist、新增任务，不丢任何数据
-      appData = mergeData(appData, cloudData);
-      localStorage.setItem(LS_CACHE_KEY, JSON.stringify(appData));
-      renderContent();
-      renderCalendar();
-      // 推送合并后的数据到云端（保持云端也是最新的合并结果）
-      _doGistPush(appData);
-      updateSyncStatus('cloud-ok');
-    } else {
-      // 云端无数据或拉取失败 → 不动本地数据，绝不推送空状态上去
-      updateSyncStatus('cloud-error');
-    }
-  });
 }
 
 /* ===== 月历 ===== */
@@ -2206,7 +1895,7 @@ function switchTab(tab) {
     if(items[i].getAttribute('data-tab')===tab) items[i].classList.add('active');
     else items[i].classList.remove('active');
   }
-  var titles = {daily:'今日待办', midterm:'月度周期', longterm:'专项任务', booknotes:'读书笔记', movienotes:'影视笔记', memos:'快捷便签', countdown:'日期提醒', creditcard:'信用卡管理', journal:'每日心语'};
+  var titles = {daily:'今日待办', midterm:'月度周期', special:'专项任务', booknotes:'读书笔记', movienotes:'影视笔记', memos:'快捷便签', countdown:'日期提醒', creditcard:'信用卡管理', estimator:'二手估价', sites:'网站集合', mealplan:'每周菜单', diet:'饮食营养'};
   document.getElementById('main-title').textContent = titles[tab];
   renderContent();
 }
@@ -2231,14 +1920,30 @@ function updateBadges() {
   var midUnfin = 0;
   for(var i=0;i<appData.midterm.length;i++){ if(appData.midterm[i].status!=='done') midUnfin++; }
   setBadge('badge-midterm', midUnfin);
-  setBadge('badge-longterm', appData.longterm.length);
+  // 专项任务徽标：未完成的总数（含子任务）
+  var specialUnfin = 0;
+  function countSpecialUnfin(items) {
+    for(var i=0;i<items.length;i++){
+      if(!items[i].done) specialUnfin++;
+      if(items[i].children && items[i].children.length) countSpecialUnfin(items[i].children);
+    }
+  }
+  countSpecialUnfin(appData.specialTasks||[]);
+  setBadge('badge-special', specialUnfin);
   setBadge('badge-booknotes', (appData.bookNotes||[]).length);
   setBadge('badge-movienotes', (appData.movieNotes||[]).length);
   setBadge('badge-memos', (appData.memos||[]).length);
   // 日期提醒不显示数量徽标
   document.getElementById('badge-countdown').style.display = 'none';
   setBadge('badge-creditcard', (appData.creditCards||[]).length);
-  setBadge('badge-journal', Object.keys(appData.journal||{}).filter(function(k){var e=appData.journal[k];return e&&(e.content||e.mood);}).length);
+  // 饮食相关徽标（已移至网站集合，徽标元素可能不存在）
+  var mealCountEl = document.getElementById('badge-mealplan');
+  if(mealCountEl){ setBadge('badge-mealplan', countWeekData()); }
+  var dietBadgeEl = document.getElementById('badge-diet');
+  if(dietBadgeEl){
+    var todayDiet = (appData.dietRecords||{})[getTodayStr()] || {meals:[], water:0};
+    setBadge('badge-diet', (todayDiet.meals||[]).length);
+  }
 }
 
 /* ===== 统计信息 ===== */
@@ -2260,6 +1965,18 @@ function renderStats() {
     var done = 0;
     for(var i=0;i<appData.midterm.length;i++){ if(appData.midterm[i].status==='done') done++; }
     el.innerHTML = '<span>月度事项 <span>'+total+'</span></span><span>已完成 <span style="color:#22c55e">'+done+'</span></span>';
+  } else if(currentTab === 'special'){
+    var spTotal=0, spDone=0;
+    function countSpecial(items){
+      for(var i=0;i<items.length;i++){
+        spTotal++;
+        if(items[i].done) spDone++;
+        if(items[i].children && items[i].children.length) countSpecial(items[i].children);
+      }
+    }
+    countSpecial(appData.specialTasks||[]);
+    var spRate = spTotal>0 ? Math.round(spDone/spTotal*100) : 0;
+    el.innerHTML = '<span>任务节点 <span>'+spTotal+'</span></span><span>已完成 <span style="color:#22c55e">'+spDone+'</span></span><span>完成率 <span style="color:#8b5cf6">'+spRate+'%</span></span>';
   } else if(currentTab === 'booknotes'){
     var bn = appData.bookNotes||[];
     var bnDone=0,bnDoing=0; for(var i=0;i<bn.length;i++){ if(bn[i].status==='done') bnDone++; if(bn[i].status==='doing') bnDoing++; }
@@ -2276,11 +1993,21 @@ function renderStats() {
     var cc = appData.creditCards||[];
     var ccActive=0,ccFee=0; for(var i=0;i<cc.length;i++){ if(cc[i].status!=='closed'){ ccActive++; ccFee+=(cc[i].annualFee||0); } }
     el.innerHTML = '<span>共 <span>'+cc.length+'</span> 张</span><span>在用 <span style="color:#22c55e">'+ccActive+'</span></span><span>年费合计 <span style="color:#f59e0b">¥'+ccFee.toLocaleString()+'</span></span>';
-  } else if(currentTab === 'journal'){
-    var jCount = Object.keys(appData.journal||{}).filter(function(k){var e=appData.journal[k];return e&&(e.content||e.mood);}).length;
-    el.innerHTML = '<span>心语记录 <span>'+jCount+'</span> 天</span>';
+  } else if(currentTab === 'estimator'){
+    el.innerHTML = '<span>本地估价工具 · 联网搜索各平台二手行情</span>';
+  } else if(currentTab === 'sites'){
+    el.innerHTML = '<span>本地网站导航 · 点击卡片直接打开</span>';
+  } else if(currentTab === 'mealplan'){
+    var weekLabel = getWeekLabel();
+    var totalMeals = countWeekData();
+    el.innerHTML = '<span>本周 <span>'+weekLabel+'</span></span><span>已规划 <span style="color:#22c55e">'+totalMeals+'</span> 餐</span>';
+  } else if(currentTab === 'diet'){
+    var td = getTodayDiet();
+    var kcal = sumKcal(td);
+    var water = td.water || 0;
+    el.innerHTML = '<span>今日摄入 <span style="color:#f59e0b">'+kcal.toLocaleString()+'</span> kcal</span><span>喝水 <span style="color:#38bdf8">'+water+'</span> 杯</span>';
   } else {
-    el.innerHTML = '<span>目标数 <span>'+appData.longterm.length+'</span></span>';
+    el.innerHTML = '';
   }
 }
 
@@ -2290,18 +2017,1125 @@ function renderContent() {
   area.innerHTML = '';
   if(currentTab === 'daily') renderDaily(area);
   else if(currentTab === 'midterm') renderMidterm(area);
-  else if(currentTab === 'longterm') renderLongterm(area);
+  else if(currentTab === 'special') renderSpecialTasks(area);
   else if(currentTab === 'booknotes') renderBookNotes(area);
   else if(currentTab === 'movienotes') renderMovieNotes(area);
   else if(currentTab === 'memos') renderMemos(area);
   else if(currentTab === 'countdown') renderCountdowns(area);
   else if(currentTab === 'creditcard') renderCreditCards(area);
-  else if(currentTab === 'journal') renderJournal(area);
+  else if(currentTab === 'estimator') renderEstimator(area);
+  else if(currentTab === 'sites') renderSites(area);
+  else if(currentTab === 'mealplan') renderMealPlan(area);
+  else if(currentTab === 'diet') renderDiet(area);
   updateBadges();
   renderStats();
 }
 
 function esc(str) { if(!str) return ''; var d=document.createElement('div'); d.textContent=str; return d.innerHTML; }
+
+/* ===== 专项任务：思维导图（XMind 风格横向树状，无限层级可折叠） ===== */
+// 递归查找节点（parent 恒为包含该节点的数组：根层为 specialTasks，深层为 children 数组）
+function findSpecialNode(items, id, parent) {
+  for(var i=0;i<items.length;i++){
+    if(items[i].id === id) return { parent: parent || items, node: items[i], index: i };
+    if(items[i].children && items[i].children.length){
+      var r = findSpecialNode(items[i].children, id, items[i].children);
+      if(r) return r;
+    }
+  }
+  return null;
+}
+function countSpecialNodes(items) {
+  var n = 0;
+  for(var i=0;i<items.length;i++){
+    n++;
+    if(items[i].children && items[i].children.length) n += countSpecialNodes(items[i].children);
+  }
+  return n;
+}
+function countSpecialDone(items) {
+  var n = 0;
+  for(var i=0;i<items.length;i++){
+    if(items[i].done) n++;
+    if(items[i].children && items[i].children.length) n += countSpecialDone(items[i].children);
+  }
+  return n;
+}
+
+// 折叠状态（独立存 localStorage，不影响任务数据本身）
+var mmCollapsed = {};
+try { mmCollapsed = JSON.parse(localStorage.getItem('mm_collapsed')||'{}'); } catch(e){ mmCollapsed = {}; }
+function mmIsCollapsed(id){ return !!mmCollapsed[id]; }
+function mmToggleCollapse(id){
+  mmCollapsed[id] = !mmCollapsed[id];
+  try { localStorage.setItem('mm_collapsed', JSON.stringify(mmCollapsed)); } catch(e){}
+  renderContent();
+}
+// 获取节点外层容器（根 -> .mm-root，子 -> .mm-card 所在 .mm-item）
+function mmGetNodeEl(id){
+  return document.getElementById('mm-root-' + id) || document.getElementById('mm-item-' + id);
+}
+
+// 渲染主入口
+function renderSpecialTasks(area) {
+  var tasks = appData.specialTasks || [];
+  var total = countSpecialNodes(tasks);
+  var done = countSpecialDone(tasks);
+  var rate = total>0 ? Math.round(done/total*100) : 0;
+
+  var box = document.createElement('div');
+  box.className = 'special-wrap';
+  var html = '<div class="special-toolbar">' +
+    '<input class="special-input" id="special-new-input" placeholder="输入专项任务名称，回车创建..." onkeydown="if(event.key===\'Enter\')addSpecialRoot()">' +
+    '<button class="btn-add-sm" onclick="addSpecialRoot()">➕ 新建专项</button>' +
+    '</div>';
+  if(total>0){
+    html += '<div class="special-progress-wrap"><div class="special-progress-bar"><div class="special-progress-fill" style="width:'+rate+'%"></div></div>' +
+      '<div class="special-progress-label"><span>已完成 '+done+' / '+total+' 个节点</span><span>完成率 '+rate+'%</span></div></div>';
+  }
+  html += '<div class="mm-wrap"><div class="mm-trees" id="mm-trees"></div></div>';
+  box.innerHTML = html;
+  area.appendChild(box);
+
+  var trees = document.getElementById('mm-trees');
+  if(!tasks.length){
+    trees.innerHTML = '<div class="special-empty"><div class="special-empty-icon">🌳</div><div>还没有专项任务</div><div style="font-size:12px;margin-top:8px;">在上方输入一个任务名称，点「新建专项」开始拆解</div></div>';
+    return;
+  }
+  for(var i=0;i<tasks.length;i++){
+    trees.appendChild(buildMMTree(tasks[i]));
+  }
+}
+
+// 构建一棵思维导图树（根卡片 + 向右展开的子任务列）
+function buildMMTree(node) {
+  var tree = document.createElement('div');
+  tree.className = 'mm-tree';
+  tree.id = 'mm-tree-' + node.id;
+
+  var root = document.createElement('div');
+  root.className = 'mm-root';
+  root.id = 'mm-root-' + node.id;
+  root.innerHTML = buildMMRootHTML(node);
+  tree.appendChild(root);
+
+  var col = buildMMCol(node);
+  if(col) tree.appendChild(col);
+  return tree;
+}
+
+// 根节点卡片（紫色渐变，同鱼头风格）
+function buildMMRootHTML(node) {
+  var hasKids = node.children && node.children.length;
+  var collapsed = mmIsCollapsed(node.id);
+  var html = '<div class="mm-root-card" id="mm-rootcard-'+node.id+'">' +
+    '<div class="mm-node-row">';
+  if(hasKids){
+    html += '<div class="mm-toggle'+(collapsed?'':' open')+'" onclick="mmToggleCollapse(\''+node.id+'\')" title="'+(collapsed?'展开':'折叠')+'">'+(collapsed?'▶':'▼')+'</div>';
+  }
+  html += '<div class="mm-check'+(node.done?' checked':'')+'" onclick="toggleSpecial(\''+node.id+'\')">'+(node.done?'✓':'')+'</div>' +
+    '<div class="mm-title'+(node.done?' done':'')+'" onclick="mmEditTitle(\''+node.id+'\')">'+esc(node.title)+'</div>' +
+    '<div class="mm-actions">' +
+    '<button class="mm-act-btn" onclick="mmAddSub(\''+node.id+'\')" title="添加子任务">➕</button>' +
+    '<button class="mm-act-btn" onclick="mmEditNote(\''+node.id+'\')" title="备注">'+(node.note?'📝':'✏️')+'</button>' +
+    '<button class="mm-act-btn danger" onclick="deleteSpecialNode(\''+node.id+'\')" title="删除">🗑</button>' +
+    '</div></div>';
+  if(node.note) html += '<div class="mm-note">'+esc(node.note)+'</div>';
+  html += '</div>';
+  return html;
+}
+
+// 构建子任务列（带连接线；父节点折叠时不渲染）
+function buildMMCol(parentNode) {
+  if(mmIsCollapsed(parentNode.id)) return null;
+  var kids = parentNode.children || [];
+  if(!kids.length) return null;
+  var col = document.createElement('div');
+  col.className = 'mm-col';
+  for(var i=0;i<kids.length;i++){
+    col.appendChild(buildMMItem(kids[i]));
+  }
+  return col;
+}
+
+// 构建单个子节点（卡片 + 更深一层子列）
+function buildMMItem(node) {
+  var item = document.createElement('div');
+  item.className = 'mm-item';
+  item.id = 'mm-item-' + node.id;
+  item.innerHTML = buildMMCardHTML(node);
+  var sub = buildMMCol(node);
+  if(sub) item.appendChild(sub);
+  return item;
+}
+
+// 子节点卡片（玻璃拟态）
+function buildMMCardHTML(node) {
+  var hasKids = node.children && node.children.length;
+  var collapsed = mmIsCollapsed(node.id);
+  var html = '<div class="mm-card" id="mm-node-'+node.id+'">' +
+    '<div class="mm-node-row">';
+  if(hasKids){
+    html += '<div class="mm-toggle'+(collapsed?'':' open')+'" onclick="mmToggleCollapse(\''+node.id+'\')" title="'+(collapsed?'展开':'折叠')+'">'+(collapsed?'▶':'▼')+'</div>';
+  }
+  html += '<div class="mm-check'+(node.done?' checked':'')+'" onclick="toggleSpecial(\''+node.id+'\')">'+(node.done?'✓':'')+'</div>' +
+    '<div class="mm-title'+(node.done?' done':'')+'" onclick="mmEditTitle(\''+node.id+'\')">'+esc(node.title)+'</div>' +
+    '<div class="mm-actions">' +
+    '<button class="mm-act-btn" onclick="mmAddSub(\''+node.id+'\')" title="添加子任务">➕</button>' +
+    '<button class="mm-act-btn" onclick="mmEditNote(\''+node.id+'\')" title="记录">'+(node.note?'📝':'✏️')+'</button>' +
+    '<button class="mm-act-btn danger" onclick="deleteSpecialNode(\''+node.id+'\')" title="删除">🗑</button>' +
+    '</div></div>';
+  if(node.note) html += '<div class="mm-note">'+esc(node.note)+'</div>';
+  html += '</div>';
+  return html;
+}
+
+// 添加根任务
+function addSpecialRoot() {
+  var inp = document.getElementById('special-new-input');
+  var title = inp ? inp.value.trim() : '';
+  if(!title){ inp && inp.focus(); return; }
+  appData.specialTasks = appData.specialTasks || [];
+  appData.specialTasks.push({ id: genId(), title: title, done: false, note: '', children: [] });
+  saveData(appData);
+  renderContent();
+}
+
+// 弹出子任务输入框
+function mmAddSub(nodeId) {
+  var existing = document.getElementById('mm-addsub-' + nodeId);
+  if(existing){ existing.remove(); return; }
+  var r = findSpecialNode(appData.specialTasks, nodeId);
+  if(!r) return;
+  var nodeEl = mmGetNodeEl(nodeId);
+  if(!nodeEl) return;
+  var wrap = document.createElement('div');
+  wrap.id = 'mm-addsub-' + nodeId;
+  wrap.className = 'mm-inline-add';
+  wrap.innerHTML = '<input id="mm-sub-input-'+nodeId+'" placeholder="输入子任务..." onkeydown="if(event.key===\'Enter\')mmConfirmSub(\''+nodeId+'\')">' +
+    '<button class="mm-confirm" onclick="mmConfirmSub(\''+nodeId+'\')">确定</button>' +
+    '<button class="mm-cancel" onclick="this.parentElement.remove()">取消</button>';
+  nodeEl.appendChild(wrap);
+  var inp = document.getElementById('mm-sub-input-' + nodeId);
+  if(inp) inp.focus();
+}
+
+function mmConfirmSub(nodeId) {
+  var inp = document.getElementById('mm-sub-input-' + nodeId);
+  var title = inp ? inp.value.trim() : '';
+  if(!title){ inp && inp.focus(); return; }
+  var r = findSpecialNode(appData.specialTasks, nodeId);
+  if(!r) return;
+  r.node.children = r.node.children || [];
+  r.node.children.push({ id: genId(), title: title, done: false, note: '', children: [] });
+  saveData(appData);
+  renderContent();
+}
+
+// 编辑名称
+function mmEditTitle(nodeId) {
+  var r = findSpecialNode(appData.specialTasks, nodeId);
+  if(!r) return;
+  var nodeEl = mmGetNodeEl(nodeId);
+  if(!nodeEl) return;
+  var card = nodeEl.querySelector('.mm-root-card') || nodeEl.querySelector('.mm-card');
+  var titleEl = card ? card.querySelector('.mm-title') : null;
+  if(!titleEl) return;
+  var oldTitle = r.node.title;
+  titleEl.outerHTML = '<input class="mm-title" id="mm-edit-'+nodeId+'" value="'+esc(oldTitle)+'" style="border:1px solid #6366f1;border-radius:5px;padding:2px 6px;font-size:13px;flex:1;outline:none;min-width:40px;" onkeydown="if(event.key===\'Enter\')mmSaveTitle(\''+nodeId+'\')" onblur="mmSaveTitle(\''+nodeId+'\')">';
+  var editInp = document.getElementById('mm-edit-' + nodeId);
+  if(editInp){ editInp.focus(); editInp.select(); }
+}
+function mmSaveTitle(nodeId) {
+  var inp = document.getElementById('mm-edit-' + nodeId);
+  if(!inp) return;
+  var newTitle = inp.value.trim();
+  var r = findSpecialNode(appData.specialTasks, nodeId);
+  if(!r) return;
+  if(newTitle && newTitle !== r.node.title){
+    r.node.title = newTitle;
+    saveData(appData);
+  }
+  renderContent();
+}
+
+// 备注
+function mmEditNote(nodeId) {
+  var existing = document.getElementById('mm-noteedit-' + nodeId);
+  if(existing){ existing.remove(); return; }
+  var r = findSpecialNode(appData.specialTasks, nodeId);
+  if(!r) return;
+  var nodeEl = mmGetNodeEl(nodeId);
+  if(!nodeEl) return;
+  var card = nodeEl.querySelector('.mm-root-card') || nodeEl.querySelector('.mm-card');
+  if(!card) return;
+  var wrap = document.createElement('div');
+  wrap.id = 'mm-noteedit-' + nodeId;
+  wrap.className = 'mm-note-edit';
+  wrap.innerHTML = '<textarea id="mm-note-ta-'+nodeId+'" placeholder="添加备注...">'+esc(r.node.note||'')+'</textarea>' +
+    '<div class="mm-note-edit-row">' +
+    '<button class="mm-act-btn" onclick="mmSaveNote(\''+nodeId+'\')">保存</button>' +
+    '<button class="mm-act-btn danger" onclick="this.parentElement.parentElement.remove()">取消</button>' +
+    '</div>';
+  card.appendChild(wrap);
+  var ta = document.getElementById('mm-note-ta-' + nodeId);
+  if(ta){ ta.focus(); }
+}
+function mmSaveNote(nodeId) {
+  var r = findSpecialNode(appData.specialTasks, nodeId);
+  if(!r) return;
+  var ta = document.getElementById('mm-note-ta-' + nodeId);
+  r.node.note = ta ? ta.value.trim() : '';
+  saveData(appData);
+  renderContent();
+}
+
+// 勾选（父子联动：父节点完成时所有后代自动完成；取消时后代一并还原）
+function setSpecialDone(node, done) {
+  node.done = done;
+  if(node.children && node.children.length){
+    for(var i=0;i<node.children.length;i++){
+      setSpecialDone(node.children[i], done);
+    }
+  }
+}
+// 完成时自动折叠整个子树（节省展示空间）；取消完成时自动展开恢复
+function setSpecialCollapseByDone(node, done) {
+  if(node.children && node.children.length){
+    mmCollapsed[node.id] = done ? true : false;
+  }
+}
+function toggleSpecial(id) {
+  var r = findSpecialNode(appData.specialTasks, id);
+  if(!r) return;
+  var next = !r.node.done;
+  setSpecialDone(r.node, next);
+  setSpecialCollapseByDone(r.node, next);
+  try { localStorage.setItem('mm_collapsed', JSON.stringify(mmCollapsed)); } catch(e){}
+  saveData(appData);
+  renderContent();
+}
+
+// 删除
+function deleteSpecialNode(id) {
+  var r = findSpecialNode(appData.specialTasks, id);
+  if(!r) return;
+  if(!confirm('确定删除「'+r.node.title+'」及其全部子任务？')) return;
+  r.parent.splice(r.index, 1);
+  saveData(appData);
+  renderContent();
+}
+
+/* ===== 二手估价（iframe 嵌入本地估价助手后端） ===== */
+function renderEstimator(area) {
+  var box = document.createElement('div');
+  box.className = 'estimator-wrap';
+  box.innerHTML = '' +
+    '<div class="estimator-header">' +
+    '  <div class="estimator-title">🔍 二手物品估价助手</div>' +
+    '  <div class="estimator-sub">录入物品 → 一键估价 → 联网搜索闲鱼/转转/爱回收等平台真实行情 + 折旧规则综合计算 → 结果自动存本地历史</div>' +
+    '</div>' +
+    '<div class="estimator-body">' +
+    '  <div class="estimator-check" id="estimator-check">正在检查后端服务...</div>' +
+    '  <iframe id="estimator-frame" src="http://127.0.0.1:8791/" style="width:100%;height:100%;border:none;border-radius:12px;background:#fff;" onload="this.style.display=\'block\'"></iframe>' +
+    '</div>';
+  area.appendChild(box);
+
+  // 检测后端是否在线
+  var frame = document.getElementById('estimator-frame');
+  var checkEl = document.getElementById('estimator-check');
+  frame.style.display = 'none';
+  checkIframeBackend(frame, checkEl);
+}
+
+function checkIframeBackend(frame, checkEl) {
+  // 用 fetch 探测后端健康接口（CORS 已放行），成功则在线；
+  // 不使用 iframe.onload 兜底（连接被拒时浏览器错误页也会触发 onload，会误判为在线）
+  var loaded = false;
+  var xhr = new XMLHttpRequest();
+  xhr.open('GET', 'http://127.0.0.1:8791/api/health', true);
+  xhr.timeout = 4000;
+  xhr.onload = function() {
+    if(!loaded){ loaded = true; backendOnline(); }
+  };
+  xhr.onerror = function() {
+    if(!loaded){ loaded = true; backendOffline(); }
+  };
+  xhr.ontimeout = function() {
+    if(!loaded){ loaded = true; backendOffline(); }
+  };
+  xhr.send();
+
+  function backendOnline() {
+    checkEl.style.display = 'none';
+    frame.style.display = 'block';
+  }
+  function backendOffline() {
+    checkEl.style.display = 'block';
+    checkEl.innerHTML = '' +
+      '<div style="text-align:center;padding:40px 20px;color:#64748b;">' +
+      '  <div style="font-size:40px;margin-bottom:12px;">🔌</div>' +
+      '  <div style="font-size:15px;font-weight:600;color:#1e293b;margin-bottom:8px;">估价后端服务未启动</div>' +
+      '  <div style="font-size:13px;margin-bottom:16px;">联网搜索需要本地后端服务（127.0.0.1:8791）。请先启动估价助手，然后点击下方按钮重试。</div>' +
+      '  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">' +
+      '    <button class="btn-add-sm" onclick="retryEstimator()">🔄 重试连接</button>' +
+      '  </div>' +
+      '  <div style="font-size:11px;color:#94a3b8;margin-top:14px;line-height:1.6;">手动启动：双击 D:\\agent\\启动估价助手.bat<br>或运行 pythonw D:\\agent\\.temp\\estimate_server.py</div>' +
+      '</div>';
+    frame.style.display = 'none';
+  }
+}
+
+// 重试连接：仅重新渲染当前估价 tab（不整页刷新，避免跳出当前页面）
+function retryEstimator() {
+  if(currentTab === 'estimator') switchTab('estimator');
+}
+
+/* ===== 网站集合：本地网站导航卡片 ===== */
+var LOCAL_SITES = [
+  /* ---------- 已部署的在线网站 ---------- */
+  {
+    icon:'📊',
+    title:'网格策略回测看板（在线）',
+    desc:'多标的网格策略在线回测：长江电力/神华/黄金ETF等33标的，8种策略即时对比，每日自动更新',
+    url:'https://zk02727.github.io/grid-backtest/',
+    tag:'投资'
+  },
+  {
+    icon:'🏠',
+    title:'装修全流程指南（在线）',
+    desc:'毛坯到入住全流程进度跟踪、选材记录与统计、施工节点清单，云端数据跨设备',
+    url:'https://zk02727.github.io/renovation-guide/',
+    tag:'装修'
+  },
+  {
+    icon:'📋',
+    title:'设计师面谈评分卡（在线）',
+    desc:'设计师面谈18题星星打分+评分标准、总分实时计算、一票否决、多设计师管理对比（云端同步）',
+    url:'https://zk02727.github.io/renovation-guide/scorecard.html',
+    tag:'装修'
+  },
+  {
+    icon:'🧰',
+    title:'装修比价工具箱（在线）',
+    desc:'装修比价一站式导航：系统窗选购/全屋定制，含合同条款确认',
+    url:'https://zk02727.github.io/home-tools/',
+    tag:'装修'
+  },
+  {
+    icon:'🪟',
+    title:'系统窗选购与合同（在线）',
+    desc:'系统窗选购清单 + 合同必备条款确认，两套数据独立、分别导出Excel',
+    url:'https://zk02727.github.io/home-tools/window.html',
+    tag:'装修'
+  },
+  {
+    icon:'🛋️',
+    title:'全屋定制选购（在线）',
+    desc:'板材主材对比/全屋柜体清单/计价避坑/商家比价/合同条款，5大标签一键导出Excel',
+    url:'https://zk02727.github.io/home-tools/furniture.html',
+    tag:'装修'
+  },
+  /* ---------- 本地重要工具 ---------- */
+  {
+    icon:'⚔️',
+    title:'游戏助手（本地）',
+    desc:'雲水闲的游戏助手：全魔灵图鉴、符文分析、阵容推荐、PVE攻略等',
+    path:'D:\\agent\\魔灵召唤助手.html',
+    tag:'游戏'
+  },
+  {
+    icon:'🎬',
+    title:'周杰伦 MV 播放台',
+    desc:'周杰伦历年 MV 本地播放器（B站源），专辑/单曲分类浏览',
+    path:'D:\\agent\\LXMusic\\downloads_bili\\player.html',
+    tag:'娱乐'
+  },
+  {
+    icon:'📈',
+    title:'纳指100 vs 标普500',
+    desc:'近30年收益对比可视化图表，辅助投资决策参考',
+    path:'D:\\agent\\纳斯达克100vs标普500_近30年收益对比.html',
+    tag:'投资'
+  },
+  {
+    icon:'💳',
+    title:'信用卡办卡攻略',
+    desc:'19家银行多卡收录，卡/额度/年费/权益6维筛选，每张卡官网直达',
+    path:'D:\\agent\\信用卡办卡攻略看板.html',
+    tag:'工具'
+  },
+  {
+    icon:'🏠',
+    title:'装修全流程指南（本地版）',
+    desc:'装修全流程进度跟踪、选材记录与统计（本地单机版）',
+    path:'D:\\agent\\装修全流程指南-在线版.html',
+    tag:'装修'
+  },
+  {
+    icon:'📋',
+    title:'巡察工作记录台',
+    desc:'巡察工作统一入口：文件解读、工作单元职责对照、谈话问题清单、材料汇总',
+    path:'D:\\agent\\巡察工作记录台.html',
+    tag:'工作'
+  },
+  {
+    icon:'🏞️',
+    title:'旅游攻略',
+    desc:'假期出行攻略合集：含行程/美食/住宿/预算',
+    path:'D:\\agent\\旅游攻略.html',
+    tag:'攻略'
+  },
+  {
+    icon:'🪟',
+    title:'系统窗选购与合同（本地）',
+    desc:'系统窗选购清单 + 合同必备条款确认，两套数据独立、分别导出Excel',
+    path:'D:\\agent\\系统窗选购与合同_一站式工具.html',
+    tag:'装修'
+  },
+  {
+    icon:'🪟',
+    title:'系统窗合同条款确认',
+    desc:'系统窗合同必备条款逐项确认清单',
+    path:'D:\\agent\\系统窗合同条款确认清单.html',
+    tag:'装修'
+  },
+  {
+    icon:'🪟',
+    title:'系统窗选购清单（可勾选比价）',
+    desc:'系统窗选购清单，可勾选逐项比价',
+    path:'D:\\agent\\系统窗选购清单_可勾选比价.html',
+    tag:'装修'
+  },
+  {
+    icon:'🛋️',
+    title:'全屋定制选购（本地）',
+    desc:'板材/柜体/计价/比价/合同条款 5大标签一站式（本地版）',
+    path:'D:\\agent\\全屋定制选购工具_中远两湾城.html',
+    tag:'装修'
+  },
+  {
+    icon:'🏗️',
+    title:'户型设计工具',
+    desc:'户型设计/尺寸标注/面积核算工具',
+    path:'D:\\agent\\户型设计工具.html',
+    tag:'装修'
+  },
+  {
+    icon:'🧱',
+    title:'户型墙编辑器',
+    desc:'户型墙体自由编辑、门窗布局工具',
+    path:'D:\\agent\\户型墙编辑器.html',
+    tag:'装修'
+  },
+  {
+    icon:'🖼️',
+    title:'包豪斯全屋装修全景',
+    desc:'中远两湾城包豪斯全屋装修设计全景看房',
+    path:'D:\\agent\\包豪斯全屋装修设计_全景看房.html',
+    tag:'装修'
+  },
+  {
+    icon:'❄️',
+    title:'包豪斯空调选购指南',
+    desc:'包豪斯风格空调选购指南（风格搭配）',
+    path:'D:\\agent\\包豪斯风格空调选购指南.html',
+    tag:'装修'
+  },
+  {
+    icon:'🔥',
+    title:'大金中央空调对比',
+    desc:'大金中央空调系列型号选购对比',
+    path:'D:\\agent\\大金中央空调系列选购对比.html',
+    tag:'装修'
+  },
+  {
+    icon:'📊',
+    title:'部门生产效能评估看板',
+    desc:'部门生产效能评估指标看板（交互版）',
+    path:'D:\\agent\\部门生产效能评估看板.html',
+    tag:'工作'
+  },
+  {
+    icon:'📈',
+    title:'全标的策略看板',
+    desc:'多标的策略对比看板（策略演示）',
+    path:'D:\\agent\\全标的策略看板.html',
+    tag:'投资'
+  },
+  {
+    icon:'📊',
+    title:'网格回测看板（本地交互版）',
+    desc:'网格策略回测看板本地交互版（离线可用）',
+    path:'D:\\agent\\网格策略回测看板_交互版.html',
+    tag:'投资'
+  },
+  {
+    icon:'🏠',
+    title:'三房置换人生模拟器',
+    desc:'三房置换方案人生模拟器：置换路径推演',
+    path:'D:\\agent\\三房置换人生模拟器.html',
+    tag:'房产'
+  },
+  {
+    icon:'🗺️',
+    title:'三房置换联动规划全景',
+    desc:'三房置换联动规划：时间线与路径全景',
+    path:'D:\\agent\\三房置换联动规划_时间线与路径全景.html',
+    tag:'房产'
+  },
+  {
+    icon:'🏡',
+    title:'杨南新村89平价格评估',
+    desc:'杨南新村89平二手房价格评估（交易决策）',
+    path:'D:\\agent\\杨南新村89平二手房价格评估.html',
+    tag:'房产'
+  },
+  {
+    icon:'📑',
+    title:'双家预算对比看板',
+    desc:'亿陶/A+ 双家报价预算对比看板（中远两湾城）',
+    path:'D:\\agent\\双家预算对比看板_中远两湾城35号1908室.html',
+    tag:'装修'
+  },
+  {
+    icon:'🔍',
+    title:'双家预算逐项对账',
+    desc:'中远两湾城双家预算逐项对账（施工项）',
+    path:'D:\\agent\\双家预算逐项对账_中远两湾城35号1908室.html',
+    tag:'装修'
+  },
+  {
+    icon:'📐',
+    title:'子项级逐行对账',
+    desc:'中远两湾城子项级逐行对账（精细对账）',
+    path:'D:\\agent\\子项级逐行对账_中远两湾城35号1908室.html',
+    tag:'装修'
+  },
+  {
+    icon:'📊',
+    title:'双家报价一眼看懂',
+    desc:'双家报价一眼看懂对比（中远两湾城）',
+    path:'D:\\agent\\双家报价_一眼看懂对比_中远两湾城35号1908室.html',
+    tag:'装修'
+  },
+  {
+    icon:'📏',
+    title:'方案尺寸图·面积核算',
+    desc:'方案尺寸图与房间面积核算终版',
+    path:'D:\\agent\\方案尺寸图_房间面积确认_终版.html',
+    tag:'装修'
+  },
+  {
+    icon:'📝',
+    title:'旭东聊装修避坑全集',
+    desc:'旭东聊装修装修避坑系列全集要点笔记',
+    path:'D:\\agent\\旭东聊装修_装修避坑_全集笔记.html',
+    tag:'装修'
+  },
+  {
+    icon:'📋',
+    title:'产品能力建设工作逻辑',
+    desc:'产品能力建设工作逻辑梳理（自有能力）',
+    path:'D:\\agent\\产品能力建设工作逻辑梳理.html',
+    tag:'工作'
+  },
+  {
+    icon:'📊',
+    title:'部门生产效能评估汇报',
+    desc:'部门生产效能评估汇报文档（HTML版）',
+    path:'D:\\agent\\部门生产效能评估汇报.html',
+    tag:'工作'
+  },
+  {
+    icon:'📒',
+    title:'二手物品估价助手',
+    desc:'二手物品估价助手：录入物品一键估价',
+    path:'D:\\agent\\二手物品估价助手.html',
+    tag:'工具'
+  },
+  /* ---------- 工作台内置模块 ---------- */
+  {
+    icon:'🔍',
+    title:'二手估价（内置）',
+    desc:'录入物品一键估价，自动测算二手行情',
+    tab:'estimator',
+    tag:'工具'
+  },
+  {
+    icon:'🍱',
+    title:'每周菜单（内置）',
+    desc:'7天×3餐菜单规划、食材购物清单一键生成',
+    tab:'mealplan',
+    tag:'生活'
+  },
+  {
+    icon:'🥗',
+    title:'饮食营养（内置）',
+    desc:'三餐热量记录、喝水打卡、本周摄入趋势图',
+    tab:'diet',
+    tag:'生活'
+  }
+];
+
+function renderSites(area) {
+  var grid = document.createElement('div');
+  grid.className = 'sites-grid';
+  for(var i=0;i<LOCAL_SITES.length;i++){
+    var s = LOCAL_SITES[i];
+    var card = document.createElement('div');
+    card.className = 'site-card';
+    if(s.tab){
+      // 内部模块：点击跳转到对应tab
+      card.innerHTML = '' +
+        '<div class="site-card-icon">'+s.icon+'</div>' +
+        '<div class="site-card-title">'+esc(s.title)+'</div>' +
+        '<div class="site-card-desc">'+esc(s.desc)+'</div>' +
+        '<span class="site-card-tag">'+esc(s.tag)+'</span>' +
+        '<button class="site-card-open" onclick="switchTab(\''+s.tab+'\')">↗ 打开</button>';
+    } else if(s.url){
+      // 在线链接：新标签页打开
+      card.innerHTML = '' +
+        '<div class="site-card-icon">'+s.icon+'</div>' +
+        '<div class="site-card-title">'+esc(s.title)+'</div>' +
+        '<div class="site-card-desc">'+esc(s.desc)+'</div>' +
+        '<span class="site-card-tag">'+esc(s.tag)+'</span>' +
+        '<a class="site-card-open" href="'+s.url+'" target="_blank" rel="noopener">↗ 打开</a>';
+    } else {
+      // 外部本地网页：新标签页打开
+      card.innerHTML = '' +
+        '<div class="site-card-icon">'+s.icon+'</div>' +
+        '<div class="site-card-title">'+esc(s.title)+'</div>' +
+        '<div class="site-card-desc">'+esc(s.desc)+'</div>' +
+        '<span class="site-card-tag">'+esc(s.tag)+'</span>' +
+        '<a class="site-card-open" href="'+siteFileUrl(s.path)+'" target="_blank" rel="noopener">↗ 打开</a>';
+    }
+    grid.appendChild(card);
+  }
+  area.appendChild(grid);
+}
+
+// 本地文件路径 → file:// URL
+function siteFileUrl(p) {
+  return 'file:///' + p.replace(/\\/g,'/');
+}
+
+/* ============================================================ */
+/* ===== 每周菜单规划 ===== */
+/* ============================================================ */
+var MEAL_TYPES = [
+  { key:'breakfast', label:'早餐', icon:'🌅' },
+  { key:'lunch',     label:'午餐', icon:'☀️' },
+  { key:'dinner',    label:'晚餐', icon:'🌙' }
+];
+// 内置常见食材（用于从菜名智能提取食材，可按需扩展）
+var MEAL_INGREDIENTS = {
+  '鸡蛋':'🥚','牛奶':'🥛','面包':'🍞','豆浆':'🥛','油条':'🍤','粥':'🥣','包子':'🥟','馒头':'🍞','煎饼':'🥞','三明治':'🥪','燕麦':'🌾','酸奶':'🥛','水果':'🍎','香蕉':'🍌','苹果':'🍎','橙子':'🍊','草莓':'🍓','蓝莓':'🫐','猕猴桃':'🥝','沙拉':'🥗','鸡胸肉':'🍗','鸡肉':'🍗','牛肉':'🥩','猪肉':'🥓','排骨':'🍖','鱼':'🐟','三文鱼':'🐟','虾':'🍤','豆腐':'⬜','蔬菜':'🥦','西兰花':'🥦','胡萝卜':'🥕','土豆':'🥔','番茄':'🍅','黄瓜':'🥒','茄子':'🍆','青椒':'🫑','玉米':'🌽','南瓜':'🎃','白菜':'🥬','生菜':'🥬','米饭':'🍚','馒头':'🍞','红薯':'🍠','紫薯':'🍠','坚果':'🥜','花生':'🥜','核桃':'🌰','燕麦片':'🌾','糙米':'🌾','藜麦':'🌾','意面':'🍝','饺子':'🥟','馄饨':'🥟','汤圆':'🍡','粽子':'🍙','油条':'🍤','培根':'🥓','火腿':'🍖','奶酪':'🧀','芝士':'🧀','黄油':'🧈','橄榄油':'🫒','酱油':'🍶','醋':'🍶','盐':'🧂','糖':'🍬','辣椒':'🌶️','姜':'🫚','蒜':'🧄','葱':'🧅','洋葱':'🧅','咖喱':'🍛','寿司':'🍣','披萨':'🍕','汉堡':'🍔','薯条':'🍟','可乐':'🥤','果汁':'🧃','咖啡':'☕','茶':'🍵','奶茶':'🧋','雪糕':'🍦','蛋糕':'🍰','饼干':'🍪','巧克力':'🍫','鸡蛋羹':'🥚','炒饭':'🍚','炒面':'🍝','米饭':'🍚','青菜':'🥬','南瓜':'🎃','山药':'🍠','木耳':'🟤','粉条':'🍜','年糕':'🍡','粽子':'🍙','月饼':'🥮','春卷':'🍤','虾仁':'🦐','蟹':'🦀','花蛤':'🐚','扇贝':'🐚','鱿鱼':'🦑','章鱼':'🐙','鸭':'🦆','鹅':'🦢','鸽子':'🕊️','兔肉':'🐇','猪蹄':'🐖','五花肉':'🥓','里脊':'🍖','腰花':'🍖','肚':'🍖','大肠':'🍖','鸡翅':'🍗','鸡腿':'🍗','鸡爪':'🍗','鸡心':'🍗','鸡胗':'🍗','鸭脖':'🦆','鸭翅':'🦆','鸭掌':'🦆','鹅肝':'🦢','鱼头':'🐟','鱼片':'🐟','鱼丸':'🐟','蟹棒':'🦀','虾滑':'🦐','午餐肉':'🍖','火腿':'🍖','香肠':'🌭','腊肠':'🌭','腊肉':'🥓','咸肉':'🥓','火腿肠':'🌭','肉丸':'🍡','狮子头':'🍡','牛腩':'🥩','牛腱':'🥩','牛筋':'🥩','牛百叶':'🥩','毛肚':'🥩','鸭血':'🩸','血肠':'🩸','猪血':'🩸','羊排':'🥩','羊腿':'🥩','猪蹄':'🐷','猪耳朵':'🐷','猪尾巴':'🐷','牛尾':'🐮','牛舌':'🐮','猪舌':'🐷','鸡':'🍗','鱼香肉丝':'🥘','宫保鸡丁':'🥘','麻婆豆腐':'🥘','红烧肉':'🥘','回锅肉':'🥘','鱼香茄子':'🥘','糖醋里脊':'🥘','水煮肉片':'🥘','水煮鱼':'🥘','酸菜鱼':'🥘','烤鱼':'🥘','辣子鸡':'🥘','口水鸡':'🥘','白切鸡':'🥘','盐焗鸡':'🥘','椒盐排骨':'🥘','糖醋排骨':'🥘','清蒸鱼':'🥘','红烧鱼':'🥘','清炒时蔬':'🥬','蒜蓉西兰花':'🥦','手撕包菜':'🥬','干煸四季豆':'🥬','地三鲜':'🥔','虎皮青椒':'🫑','番茄炒蛋':'🍅','韭菜炒蛋':'🥬','丝瓜炒蛋':'🥒','苦瓜炒蛋':'🥒','芹菜炒肉':'🥬','青椒肉丝':'🫑','木须肉':'🥘','鱼香肉丝':'🥘','京酱肉丝':'🥘','锅包肉':'🥘','可乐鸡翅':'🥤','炸鸡':'🍗','烤鸡':'🍗','烧鸭':'🦆','烤鸭':'🦆','白灼虾':'🦐','油焖大虾':'🦐','蒜蓉虾':'🦐','清蒸鱼':'🐟','清蒸鲈鱼':'🐟','清蒸大闸蟹':'🦀','红烧大虾':'🦐','糖醋鱼':'🐟','松鼠桂鱼':'🐟','佛跳墙':'🍲','炖鸡汤':'🍲','排骨汤':'🍲','玉米排骨汤':'🌽','莲藕排骨汤':'🪷','山药排骨汤':'🍠','萝卜排骨汤':'🥕','冬瓜排骨汤':'🥒','番茄蛋汤':'🍅','紫菜蛋花汤':'🍜','蛋花汤':'🥣','银耳汤':'🌼','绿豆汤':'🍵','红豆汤':'🍵','八宝粥':'🥣','皮蛋瘦肉粥':'🥣','小米粥':'🥣','白粥':'🥣','杂粮粥':'🥣','疙瘩汤':'🍲','酸辣汤':'🍲','罗宋汤':'🍲','冬瓜汤':'🥒','丝瓜汤':'🥒','海带汤':'🌊','裙带菜汤':'🌊','味噌汤':'🍲','奶油蘑菇汤':'🍄','南瓜汤':'🎃','奶油南瓜汤':'🎃','竹笋汤':'🎋','笋':'🎋','豆芽':'🌱','海带':'🌊','木耳':'🟫','银耳':'🌙','白木耳':'🌙','金针菇':'🍄','杏鲍菇':'🍄','平菇':'🍄','猴头菇':'🍄','香菇':'🍄','茶树菇':'🍄','滑子菇':'🍄','秀珍菇':'🍄','白玉菇':'🍄','蟹味菇':'🦀','海鲜菇':'🦐','虫草花':'🌼','黄花菜':'🌼','木耳':'🟫','豆干':'⬜','豆腐干':'⬜','香干':'⬜','腐竹':'🟫','豆皮':'🟫','粉丝':'🍜','粉皮':'🍜','宽粉':'🍜','米粉':'🍜','河粉':'🍜','乌冬面':'🍜','拉面':'🍜','刀削面':'🍜','热干面':'🍜','炸酱面':'🍜','葱油拌面':'🍜','阳春面':'🍜','云吞面':'🍜','车仔面':'🍜','干拌面':'🍜','炒面':'🍜','凉面':'🍜','担担面':'🍜','肥肠粉':'🍜','螺蛳粉':'🍜','鸭血粉丝':'🦆','酸辣粉':'🍜','酸菜鱼':'🐟','水煮鱼':'🐟','毛血旺':'🥘','麻辣香锅':'🥘','麻辣烫':'🥘','冒菜':'🥘','串串香':'🍢','烧烤':'🍢','烤串':'🍢','羊肉串':'🍢','牛肉串':'🍢','鸡翅串':'🍢','掌中宝':'🍢','韭菜串':'🥬','玉米串':'🌽','茄子串':'🍆','烤茄子':'🍆','烤玉米':'🌽','烤土豆':'🥔','烤红薯':'🍠','烤面包':'🍞','凉拌菜':'🥗','凉拌黄瓜':'🥒','凉拌木耳':'🟫','凉拌粉丝':'🍜','凉拌海带':'🌊','凉拌菠菜':'🥬','凉拌豆皮':'🟫','凉拌牛肉':'🥩','拍黄瓜':'🥒','蒜泥白肉':'🥩','白灼虾':'🦐','白灼菜心':'🥬','清蒸菜心':'🥬','炒青菜':'🥬','蚝油生菜':'🥬','蚝油西兰花':'🥦','蚝油':''
+};
+
+// 获取本周标识 'YYYY-Www'（ISO周）
+function getWeekKey(date) {
+  var d = date || new Date();
+  var t = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  var day = (t.getDay() + 6) % 7; // 周一=0
+  t.setDate(t.getDate() - day + 3); // 周四
+  var isoYear = t.getFullYear();
+  var week = Math.floor((t - new Date(isoYear, 0, 4)) / 86400000 / 7) + 1;
+  return isoYear + '-W' + (week < 10 ? '0' : '') + week;
+}
+function getWeekLabel() {
+  var d = new Date();
+  var monday = new Date(d); var day = (d.getDay()+6)%7; monday.setDate(d.getDate()-day);
+  var sunday = new Date(monday); sunday.setDate(monday.getDate()+6);
+  return (monday.getMonth()+1)+'/'+monday.getDate()+' - '+(sunday.getMonth()+1)+'/'+sunday.getDate();
+}
+function countWeekData() {
+  var wk = getWeekKey(); var plan = (appData.mealPlans||{})[wk];
+  var n = 0;
+  if(plan){
+    for(var day=1;day<=7;day++){
+      var d = plan['d'+day] || {};
+      if(d.breakfast) n++; if(d.lunch) n++; if(d.dinner) n++;
+    }
+  }
+  return n;
+}
+
+function renderMealPlan(area) {
+  var wk = getWeekKey();
+  var weekLabel = getWeekLabel();
+  var plan = (appData.mealPlans||{})[wk] || {};
+  var weekDays = ['周一','周二','周三','周四','周五','周六','周日'];
+  var todayIdx = (new Date().getDay()+6)%7; // 周一=0
+
+  var box = document.createElement('div');
+  box.className = 'fade-in';
+
+  // 工具栏
+  var toolbar = document.createElement('div');
+  toolbar.className = 'meal-toolbar';
+  toolbar.innerHTML = '' +
+    '<span class="meal-week-label">📅 本周 '+esc(weekLabel)+'</span>' +
+    '<button class="btn-meal" onclick="addWeekToday()">🍳 今日菜单</button>' +
+    '<button class="btn-meal-ghost" onclick="mealClearWeek()">🗑️ 清空本周</button>' +
+    '<span class="meal-count-badge">已规划 '+countWeekData()+' 餐</span>';
+  box.appendChild(toolbar);
+
+  // 7天 × (3餐+列头) 网格
+  var grid = document.createElement('div');
+  grid.className = 'meal-grid';
+  grid.innerHTML = '<div class="meal-grid-header"></div>';
+  for(var d=0;d<7;d++){
+    grid.innerHTML += '<div class="meal-grid-header" '+(d===todayIdx?'style="color:var(--accent);font-weight:800;"':'')+'>'+weekDays[d]+'</div>';
+  }
+  for(var m=0;m<MEAL_TYPES.length;m++){
+    var mt = MEAL_TYPES[m];
+    grid.innerHTML += '<div class="meal-grid-header">'+mt.icon+' '+mt.label+'</div>';
+    for(var day=0;day<7;day++){
+      var dayPlan = plan['d'+(day+1)] || {};
+      var val = dayPlan[mt.key] || '';
+      var cell = document.createElement('div');
+      cell.className = 'meal-col' + (day===todayIdx?' today':'');
+      cell.innerHTML = '' +
+        '<div class="meal-day-name">'+weekDays[day]+(day===todayIdx?'<small>今天</small>':'<small>'+getDayDate(day)+'</small>')+'</div>' +
+        '<div class="meal-cell '+(val?'filled':'empty')+'" onclick="openEditMeal('+(day+1)+',\''+mt.key+'\')" title="点击编辑">' +
+          (val ? '<span class="meal-cell-label">'+mt.label+'</span>'+esc(val)+'<span class="meal-cell-del" onclick="event.stopPropagation();delMeal('+(day+1)+',\''+mt.key+'\')">✕</span>' : '<span class="meal-cell-label">'+mt.label+'</span>点此添加') +
+        '</div>';
+      grid.appendChild(cell);
+    }
+  }
+  box.appendChild(grid);
+
+  // 今日菜单卡片
+  var todayCard = document.createElement('div');
+  todayCard.className = 'meal-card';
+  var today = plan['d'+(todayIdx+1)] || {};
+  todayCard.innerHTML = '' +
+    '<div class="meal-card-title">🍽️ 今日菜单 <span class="meal-count-badge">'+weekDays[todayIdx]+'</span></div>' +
+    '<div class="meal-today-list">' +
+      '<div class="meal-today-item"><span class="mti-label">🌅 早餐</span><span>'+esc(today.breakfast||'<span class="meal-today-empty">未设置</span>')+'</span></div>' +
+      '<div class="meal-today-item"><span class="mti-label">☀️ 午餐</span><span>'+esc(today.lunch||'<span class="meal-today-empty">未设置</span>')+'</span></div>' +
+      '<div class="meal-today-item"><span class="mti-label">🌙 晚餐</span><span>'+esc(today.dinner||'<span class="meal-today-empty">未设置</span>')+'</span></div>' +
+    '</div>';
+  box.appendChild(todayCard);
+
+  // 食材购物清单卡片
+  var shopCard = document.createElement('div');
+  shopCard.className = 'meal-card';
+  var shopping = plan.shoppingList || {};
+  var shopItems = shopping.items || [];
+  var shopHtml = '<div class="meal-card-title">🛒 本周食材清单 <span class="meal-count-badge">'+(shopItems.length||0)+' 项</span><button class="btn-meal-ghost" style="margin-left:auto;padding:5px 12px;font-size:11px;" onclick="autoShopping()">✨ 自动生成</button></div>';
+  if(shopItems.length){
+    shopHtml += '<div class="shopping-list">';
+    for(var i=0;i<shopItems.length;i++){
+      var it = shopItems[i];
+      shopHtml += '<div class="shopping-item '+(it.done?'bought':'')+'"><span class="shopping-check'+(it.done?' checked':'')+'" onclick="toggleShopItem('+i+')"></span><span class="shop-name">'+esc(it.name)+'</span>'+(it.src?'<span class="shop-src">'+esc(it.src)+'</span>':'')+'</div>';
+    }
+    shopHtml += '</div>';
+  } else {
+    shopHtml += '<div class="meal-today-empty">还没有食材清单。点击「✨ 自动生成」从本周菜谱自动提取食材。</div>';
+  }
+  shopHtml += '<div class="shop-add-row"><input id="shop-new-input" placeholder="添加食材，如：鸡蛋 × 10" onkeydown="if(event.key===\'Enter\')addShopItem()"><button class="btn-meal" onclick="addShopItem()">添加</button></div>';
+  shopCard.innerHTML = shopHtml;
+  box.appendChild(shopCard);
+
+  area.appendChild(box);
+}
+
+var weekDays = ['周一','周二','周三','周四','周五','周六','周日'];
+function getDayDate(dayIdx) {
+  var d = new Date();
+  var today = (d.getDay()+6)%7;
+  var t = new Date(d); t.setDate(d.getDate() - today + dayIdx);
+  return (t.getMonth()+1)+'/'+t.getDate();
+}
+function getWeekPlan() {
+  var wk = getWeekKey();
+  if(!appData.mealPlans) appData.mealPlans = {};
+  if(!appData.mealPlans[wk]) appData.mealPlans[wk] = {};
+  return appData.mealPlans[wk];
+}
+function saveMealPlan() { saveData(appData); }
+function openEditMeal(day, mealType) {
+  var plan = getWeekPlan();
+  var d = plan['d'+day] || (plan['d'+day] = {});
+  var cur = d[mealType] || '';
+  var label = MEAL_TYPES.filter(function(x){return x.key===mealType})[0].label;
+  var val = prompt('编辑 '+weekDays[day-1]+' '+label+':', cur);
+  if(val !== null){
+    d[mealType] = val.trim();
+    saveMealPlan();
+    renderContent();
+  }
+}
+function delMeal(day, mealType) {
+  if(!confirm('删除该餐的菜单？')) return;
+  var plan = getWeekPlan();
+  var d = plan['d'+day];
+  if(d){ delete d[mealType]; }
+  saveMealPlan();
+  renderContent();
+}
+function addWeekToday() {
+  var plan = getWeekPlan();
+  var todayIdx = (new Date().getDay()+6)%7;
+  var key = 'd'+(todayIdx+1);
+  if(!plan[key]) plan[key] = {};
+  plan[key].breakfast = '豆浆+鸡蛋+面包';
+  plan[key].lunch = '米饭+番茄炒蛋+青菜';
+  plan[key].dinner = '粥+包子';
+  saveMealPlan();
+  renderContent();
+}
+function mealClearWeek() {
+  if(!confirm('清空本周所有菜单规划？')) return;
+  var wk = getWeekKey();
+  if(appData.mealPlans && appData.mealPlans[wk]){ appData.mealPlans[wk] = {}; }
+  saveMealPlan();
+  renderContent();
+}
+// 从菜谱中提取食材
+function extractIngredients(text) {
+  var found = [];
+  if(!text) return found;
+  var keys = Object.keys(MEAL_INGREDIENTS);
+  for(var i=0;i<keys.length;i++){
+    if(text.indexOf(keys[i]) >= 0){
+      found.push({ name: keys[i], icon: MEAL_INGREDIENTS[keys[i]] });
+    }
+  }
+  return found;
+}
+function autoShopping() {
+  var plan = getWeekPlan();
+  var agg = {};
+  for(var day=1;day<=7;day++){
+    var d = plan['d'+day] || {};
+    for(var m=0;m<MEAL_TYPES.length;m++){
+      var val = d[MEAL_TYPES[m].key] || '';
+      var ings = extractIngredients(val);
+      for(var k=0;k<ings.length;k++){
+        var nm = ings[k].name;
+        if(!agg[nm]) agg[nm] = { name:nm, icon:ings[k].icon, count:1, src:'自动' };
+        else agg[nm].count++;
+      }
+    }
+  }
+  var items = [];
+  for(var n in agg){
+    items.push({ name: agg[n].icon+' '+n, src: (agg[n].count>1?'×'+agg[n].count:'本周'), done:false });
+  }
+  plan.shoppingList = { items: items };
+  saveMealPlan();
+  renderContent();
+}
+function toggleShopItem(idx) {
+  var plan = getWeekPlan();
+  var items = plan.shoppingList.items || [];
+  if(items[idx]) items[idx].done = !items[idx].done;
+  saveMealPlan(); renderContent();
+}
+function addShopItem() {
+  var input = document.getElementById('shop-new-input');
+  if(!input || !input.value.trim()) return;
+  var plan = getWeekPlan();
+  if(!plan.shoppingList.items) plan.shoppingList.items = [];
+  plan.shoppingList.items.push({ name: input.value.trim(), done:false });
+  saveMealPlan(); renderContent();
+}
+
+/* ===== 饮食营养追踪 ===== */
+var DIET_CALORIE_GOAL = 2000; // 每日目标热量(kcal)
+var DIET_WATER_GOAL = 8;      // 每日喝水目标（杯）
+var MEAL_TIME_KEYS = ['breakfast','lunch','dinner','snack'];
+var MEAL_TIME_LABELS = { breakfast:'早餐', lunch:'午餐', dinner:'晚餐', snack:'加餐' };
+var MEAL_ICONS = { breakfast:'🌅', lunch:'☀️', dinner:'🌙', snack:'🍎' };
+
+function getTodayDiet() {
+  if(!appData.dietRecords) appData.dietRecords = {};
+  var t = getTodayStr();
+  if(!appData.dietRecords[t]) appData.dietRecords[t] = { meals:[], water:0 };
+  return appData.dietRecords[t];
+}
+function sumKcal(diet) {
+  var s=0;
+  var meals = diet.meals||[];
+  for(var i=0;i<meals.length;i++) s += Number(meals[i].kcal)||0;
+  return s;
+}
+function renderDiet(area) {
+  var diet = getTodayDiet();
+  var kcal = sumKcal(diet);
+  var water = diet.water||0;
+
+  var box = document.createElement('div');
+  box.className = 'fade-in';
+
+  // 今日记录网格
+  var grid = document.createElement('div');
+  grid.className = 'diet-today-grid';
+
+  // 早餐卡
+  grid.appendChild(buildMealCard('breakfast'));
+  grid.appendChild(buildMealCard('lunch'));
+  grid.appendChild(buildMealCard('dinner'));
+  grid.appendChild(buildMealCard('snack'));
+
+  // 热量总览卡
+  var calCard = document.createElement('div');
+  calCard.className = 'diet-card';
+  var pct = Math.min(100, Math.round(kcal/DIET_CALORIE_GOAL*100));
+  var over = kcal > DIET_CALORIE_GOAL;
+  calCard.innerHTML = '' +
+    '<div class="diet-card-title">🔥 今日热量</div>' +
+    '<div class="diet-card-sub">目标 '+DIET_CALORIE_GOAL.toLocaleString()+' kcal</div>' +
+    '<div style="font-size:28px;font-weight:800;color:'+(over?'#ef4444':'var(--text-primary)')+';">'+kcal.toLocaleString()+' <small style="font-size:13px;color:var(--text-muted);font-weight:400;">kcal</small></div>' +
+    '<div class="diet-calorie-bar"><div class="diet-calorie-fill '+(over?'over':(pct>=80?'warn':''))+'" style="width:'+pct+'%"></div></div>' +
+    '<div class="diet-calorie-meta"><span>已用 <span class="kcal-total">'+pct+'%</span></span>'+(over?'<span class="kcal-over">超 '+(kcal-DIET_CALORIE_GOAL).toLocaleString()+' kcal</span>':'<span>还可摄入 <span style="color:#16a34a;font-weight:700;">'+(DIET_CALORIE_GOAL-kcal).toLocaleString()+'</span> kcal</span>')+'</div>';
+  grid.appendChild(calCard);
+
+  // 喝水卡
+  var waterCard = document.createElement('div');
+  waterCard.className = 'diet-card';
+  var cupsHtml = '';
+  for(var w=0;w<DIET_WATER_GOAL;w++){
+    cupsHtml += '<div class="diet-water-cup'+(w<water?' filled':'')+'" onclick="toggleWater('+w+')">💧</div>';
+  }
+  waterCard.innerHTML = '' +
+    '<div class="diet-card-title">💧 喝水打卡</div>' +
+    '<div class="diet-card-sub">目标 '+DIET_WATER_GOAL+' 杯（约 1.6L）</div>' +
+    '<div class="diet-water-area">'+cupsHtml+'<div class="diet-water-meta"><strong>'+water+'</strong> / '+DIET_WATER_GOAL+' 杯</div></div>';
+  grid.appendChild(waterCard);
+
+  box.appendChild(grid);
+
+  // 本周摄入柱状图
+  var weekCard = document.createElement('div');
+  weekCard.className = 'diet-card';
+  weekCard.innerHTML = '<div class="diet-card-title">📊 本周摄入趋势</div>';
+  var weekHtml = '<div class="diet-week-chart">';
+  var now = new Date();
+  var todayIdx = (now.getDay()+6)%7;
+  var weekKcals = [];
+  for(var i=0;i<7;i++){
+    var d = new Date(now); d.setDate(now.getDate() - todayIdx + i);
+    var key = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    var rec = (appData.dietRecords||{})[key];
+    var kcalDay = rec ? sumKcal(rec) : 0;
+    weekKcals.push({key:key, kcal:kcalDay, day:weekDays[i], isToday:(i===todayIdx)});
+  }
+  var maxKcal = Math.max(DIET_CALORIE_GOAL, Math.max.apply(null, weekKcals.map(function(x){return x.kcal;})));
+  for(var i=0;i<7;i++){
+    var wk = weekKcals[i];
+    var h = Math.max(3, Math.round(wk.kcal/maxKcal*100));
+    weekHtml += '<div class="diet-day-col"><div class="diet-day-bar-wrap"><div class="diet-day-bar '+(wk.kcal>DIET_CALORIE_GOAL?'over':'')+(wk.isToday?' today-bar':'')+'" style="height:'+h+'%" title="'+wk.day+' '+wk.kcal.toLocaleString()+' kcal"></div></div><div class="diet-day-bar-val">'+(wk.kcal?wk.kcal:'-')+'</div><div class="diet-day-bar-label">'+wk.day+(wk.isToday?'<br>今天':'')+'</div></div>';
+  }
+  weekHtml += '</div>';
+  weekCard.innerHTML += weekHtml;
+  box.appendChild(weekCard);
+
+  // 本周统计
+  var statCard = document.createElement('div');
+  statCard.className = 'diet-card';
+  var totalKcal7 = 0, waterTotal = 0, mealCount=0, waterDays=0, avgKcal=0;
+  for(var i=0;i<7;i++){
+    var wk = weekKcals[i];
+    totalKcal7 += wk.kcal;
+    var rec = (appData.dietRecords||{})[wk.key];
+    if(rec){
+      waterTotal += (rec.water||0);
+      mealCount += (rec.meals||[]).length;
+      if((rec.water||0)>=DIET_WATER_GOAL) waterDays++;
+    }
+  }
+  avgKcal = Math.round(totalKcal7/7);
+  statCard.innerHTML = '' +
+    '<div class="diet-card-title">📋 本周小结</div>' +
+    '<div class="diet-summary-grid">' +
+      '<div class="diet-summary-item"><div class="diet-summary-label">累计摄入</div><div class="diet-summary-value">'+totalKcal7.toLocaleString()+'<small> kcal</small></div></div>' +
+      '<div class="diet-summary-item"><div class="diet-summary-label">日均摄入</div><div class="diet-summary-value">'+avgKcal.toLocaleString()+'<small> kcal</small></div></div>' +
+      '<div class="diet-summary-item"><div class="diet-summary-label">记录餐次</div><div class="diet-summary-value">'+mealCount+'<small> 餐</small></div></div>' +
+      '<div class="diet-summary-item"><div class="diet-summary-label">累计喝水</div><div class="diet-summary-value">'+waterTotal+'<small> 杯</small></div></div>' +
+      '<div class="diet-summary-item"><div class="diet-summary-label">达标天数</div><div class="diet-summary-value">'+waterDays+'<small> /7天</small></div></div>' +
+    '</div>';
+  box.appendChild(statCard);
+
+  area.appendChild(box);
+}
+
+function buildMealCard(mealType) {
+  var card = document.createElement('div');
+  card.className = 'diet-card';
+  var label = MEAL_TIME_LABELS[mealType];
+  var diet = getTodayDiet();
+  var meals = (diet.meals||[]).filter(function(m){ return m.mealType===mealType; });
+  var sub = '';
+  if(mealType==='breakfast') sub='一日之计在于晨';
+  else if(mealType==='lunch') sub='中午吃好，下午有力';
+  else if(mealType==='dinner') sub='晚餐七分饱';
+  else sub='少食多餐更健康';
+
+  var listHtml = '';
+  if(meals.length){
+    for(var i=0;i<meals.length;i++){
+      listHtml += '<div class="diet-meal-row"><span class="diet-meal-name">'+esc(meals[i].name)+'</span><span class="diet-meal-kcal">'+esc(meals[i].kcal)+' kcal</span><button class="diet-meal-del" onclick="delDietMeal(\''+mealType+'\','+i+')">✕</button></div>';
+    }
+  } else {
+    listHtml = '<div class="diet-empty" style="padding:16px;"><div class="diet-empty-icon" style="font-size:28px;">🍽️</div>暂无记录</div>';
+  }
+
+  card.innerHTML = '' +
+    '<div class="diet-card-title">'+MEAL_ICONS[mealType]+' '+label+'</div>' +
+    '<div class="diet-card-sub">'+sub+'</div>' +
+    '<div class="diet-meal-list">'+listHtml+'</div>' +
+    '<div class="diet-add-row">' +
+      '<input class="diet-add-name" placeholder="食物名称，如：牛肉面" onkeydown="if(event.key===\'Enter\')addDietMeal(\''+mealType+'\')">' +
+      '<input class="diet-add-kcal" type="number" placeholder="kcal" onkeydown="if(event.key===\'Enter\')addDietMeal(\''+mealType+'\')">' +
+      '<button class="diet-add-btn" onclick="addDietMeal(\''+mealType+'\')">+</button>' +
+    '</div>';
+  return card;
+}
+function addDietMeal(mealType) {
+  var card = event.target.closest('.diet-card');
+  var name = card.querySelector('.diet-add-name').value.trim();
+  var kcal = card.querySelector('.diet-add-kcal').value;
+  if(!name){ alert('请输入食物名称'); return; }
+  var diet = getTodayDiet();
+  if(!diet.meals) diet.meals = [];
+  diet.meals.push({ id:genId(), name:name, kcal: Number(kcal)||0, mealType:mealType, time:new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}) });
+  saveData(appData);
+  renderContent();
+}
+function delDietMeal(mealType, idx) {
+  var diet = getTodayDiet();
+  var meals = diet.meals||[];
+  var realIdx = -1, count=0;
+  for(var i=0;i<meals.length;i++){
+    if(meals[i].mealType===mealType){
+      if(count===idx){ realIdx=i; break; }
+      count++;
+    }
+  }
+  if(realIdx>=0) meals.splice(realIdx,1);
+  saveData(appData); renderContent();
+}
+function toggleWater(idx) {
+  var diet = getTodayDiet();
+  var water = diet.water||0;
+  if(idx < water) diet.water = idx;      // 点击已点亮的杯子：取消到该杯
+  else if(idx === water) diet.water = water+1; // 点击下一杯：点亮
+  else diet.water = idx+1;               // 点击更靠后的杯子：直接点亮到该杯
+  saveData(appData); renderContent();
+}
+
+/* ===== 饮食营养辅助 ===== */
+function dietToast(msg) {
+  var t = document.createElement('div');
+  t.style.cssText = 'position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:rgba(30,41,59,0.92);color:#fff;padding:10px 20px;border-radius:10px;font-size:13px;z-index:99999;box-shadow:0 4px 16px rgba(0,0,0,0.25);';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(function(){ t.remove(); }, 2200);
+}
 
 /* ===== 今日待办：两列（日常+临时） ===== */
 function renderDaily(area) {
@@ -2428,14 +3262,14 @@ function createDailyCard(item, colType) {
   card.className = 'task-card '+pClass+(item.completed?' completed':'')+' fade-in';
   var descHtml = item.desc ? '<div class="detail-section"><div class="detail-label">说明</div><div class="detail-text">'+esc(item.desc)+'</div></div>' : '';
 
-  // 媒体播放器区域 - 自动判断在线/本地路径
+  // 媒体播放器区域 - 本地路径优先
   var mediaHtml = '';
   if(item.mediaFile) {
     var mediaUrl = item.mediaFile;
     if(mediaUrl.indexOf('://')===-1) {
-      // 优先使用 jsDelivr CDN（国内有节点，比 GitHub Pages 快很多）
+      // 纯本地模式：默认使用 HTML 同目录 audio/ 下的文件
       var fileName = mediaUrl.replace(/^audio\//, '');
-      mediaUrl = 'https://cdn.jsdelivr.net/gh/ZK02727/gzt@latest/audio/' + fileName;
+      mediaUrl = 'audio/' + fileName;
     }
     mediaHtml = '<div class="detail-section"><div class="detail-label">训练音频</div>' +
       '<audio class="media-player" id="audio-'+item.id+'" controls preload="metadata" style="width:100%;max-width:400px;border-radius:8px;margin-top:6px;" ' +
@@ -2454,8 +3288,8 @@ function createDailyCard(item, colType) {
   var meditationHtml = '';
   var isMeditationTask = item.title && item.title.indexOf('冥想') !== -1;
   if(isMeditationTask) {
-    // 优先使用 jsDelivr CDN（国内有节点，比 GitHub Pages 快很多）
-    var baseUrl = 'https://cdn.jsdelivr.net/gh/ZK02727/gzt@latest/audio/';
+    // 纯本地模式：默认读取 HTML 同目录 audio/ 下的文件（把mp3放进audio文件夹即可离线播放）
+    var baseUrl = 'audio/';
     meditationHtml = '<div class="detail-section" style="margin-top:8px;">' +
       '<div class="detail-label" style="margin-bottom:8px;">冥想引导音频（中文引导 · B站高播放资源）</div>' +
       '<div class="meditation-tracks">' +
@@ -2533,6 +3367,12 @@ function createDailyCard(item, colType) {
         '<div id="tennis-player-title-'+item.id+'" style="background:#f8f8f8;padding:6px 10px;display:flex;justify-content:space-between;align-items:center;"></div>' +
         '<div id="tennis-player-wrap-'+item.id+'"></div>' +
       '</div>' +
+      '<div style="display:flex;align-items:center;gap:6px;margin-top:6px;">' +
+        '<label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;font-size:11px;color:#e67e22;padding:4px 8px;border:1px solid #e67e22;border-radius:6px;">' +
+          '<input type="file" accept="video/*" style="display:none;" onchange="loadLocalTennisVideo(this,\''+item.id+'\')">' +
+          '📁 本地视频（离线）</label>' +
+        '<span style="font-size:11px;color:#999;">上方按钮为B站在线版（需联网）</span>' +
+      '</div>' +
       '<div style="font-size:11px;color:#999;margin-top:4px;">点击上方按钮选择视频跟练，点击全屏按钮可横屏跟练</div>' +
     '</div>';
   }
@@ -2587,7 +3427,7 @@ function loadLocalMedia(input, itemId) {
   if (statusEl) statusEl.innerHTML = '<span style="color:#22c55e;">已加载本地文件: ' + file.name + '</span>';
 }
 
-// 网球视频懒加载：点击按钮才加载B站iframe
+// 网球视频：本地文件优先（video/文件夹），无本地文件时回退B站在线播放（需联网）
 var _tennisVideoData = {
   'BV1x1tVzTEea': { title:'100个正手居家挥拍跟练', dur:'3:40' },
   'BV1rRtVzcEpF': { title:'100个反手居家挥拍跟练', dur:'3:42' },
@@ -2605,7 +3445,8 @@ function loadTennisVideo(bvid, btn) {
   if(!playerDiv || !wrapDiv) return;
   var info = _tennisVideoData[bvid] || {};
   titleDiv.innerHTML = '<span style="font-size:13px;font-weight:600;color:#6366f1;">'+(info.title||bvid)+'</span>' +
-    '<span style="font-size:12px;color:#999;">'+(info.dur||'')+'</span>';
+    '<span style="font-size:12px;color:#999;">'+(info.dur||'')+'</span>' +
+    '<span style="font-size:11px;color:#999;margin-left:6px;">[在线版·需联网]</span>';
   wrapDiv.innerHTML = '<iframe src="//player.bilibili.com/player.html?bvid='+bvid+'&autoplay=1&high_quality=1&danmaku=0" ' +
     'style="width:100%;aspect-ratio:16/9;border:none;display:block;" ' +
     'allowfullscreen scrolling="no" sandbox="allow-same-origin allow-scripts allow-popups allow-forms"></iframe>';
@@ -2614,6 +3455,21 @@ function loadTennisVideo(bvid, btn) {
   var btns = section.querySelectorAll('button');
   for(var i=0;i<btns.length;i++) { btns[i].style.borderColor='#ddd'; btns[i].style.background='#f8f8f8'; }
   btn.style.borderColor='#6366f1'; btn.style.background='#e0e7ff';
+}
+
+// 加载本地网球视频文件（离线跟练）：文件放入 video/ 文件夹，命名 tennis_1.mp4 ~ tennis_5.mp4
+function loadLocalTennisVideo(input, itemId) {
+  var file = input.files && input.files[0];
+  if (!file) return;
+  var url = URL.createObjectURL(file);
+  var wrapDiv = document.getElementById('tennis-player-wrap-'+itemId);
+  var titleDiv = document.getElementById('tennis-player-title-'+itemId);
+  var playerDiv = document.getElementById('tennis-player-'+itemId);
+  if(!wrapDiv || !playerDiv) return;
+  titleDiv.innerHTML = '<span style="font-size:13px;font-weight:600;color:#6366f1;">本地视频</span>' +
+    '<span style="font-size:12px;color:#999;">'+file.name+'</span>';
+  wrapDiv.innerHTML = '<video src="'+url+'" controls autoplay style="width:100%;aspect-ratio:16/9;display:block;background:#000;"></video>';
+  playerDiv.style.display = 'block';
 }
 
 function createTempCard(item) {
@@ -2689,38 +3545,6 @@ function renderMidterm(area) {
         descHtml +
         '<div class="ai-assist"><div class="ai-assist-title">🤖 AI 辅助</div><div class="ai-assist-content">'+(item.aiAssist?esc(item.aiAssist):'<span class="ai-assist-empty">暂无辅助内容</span>')+'</div></div>' +
         '<div class="task-actions"><button class="btn-sm" onclick="event.stopPropagation();openEditModal(\'midterm\',\''+item.id+'\')">编辑</button><button class="btn-sm btn-danger" onclick="event.stopPropagation();deleteItem(\'midterm\',\''+item.id+'\')">删除</button></div>' +
-      '</div>';
-    area.appendChild(card);
-  }
-}
-
-/* ===== 专项任务渲染 ===== */
-function renderLongterm(area) {
-  var items = appData.longterm;
-  if(!items.length){ area.innerHTML='<div class="empty-state"><div class="empty-icon">🎯</div><p>暂无专项任务</p></div>'; return; }
-  for(var idx=0;idx<items.length;idx++){
-    var item = items[idx];
-    var card = document.createElement('div');
-    card.className = 'task-card fade-in';
-    card.style.borderLeftColor = '#8b5cf6';
-    var krHtml = '';
-    if(item.keyResults && item.keyResults.length){
-      krHtml = '<div class="kr-list">';
-      for(var k=0;k<item.keyResults.length;k++){
-        krHtml += '<div class="kr-item"><div class="kr-title">'+esc(item.keyResults[k].title)+'</div><div class="progress-bar"><div class="progress-fill" style="width:'+item.keyResults[k].progress+'%"></div></div><div class="progress-text">'+item.keyResults[k].progress+'%</div></div>';
-      }
-      krHtml += '</div>';
-    }
-    card.innerHTML =
-      '<div class="task-header" onclick="toggleDetail(this)">' +
-        '<div class="task-title">'+esc(item.title)+'</div>' +
-        '<div class="task-meta"><span class="status-tag wait">'+(item.quarter||'')+'</span><span class="task-expand">▼</span></div>' +
-      '</div>' +
-      '<div class="task-detail" id="detail-'+item.id+'">' +
-        '<div class="detail-section"><div class="detail-label">目标描述</div><div class="detail-text">'+esc(item.desc||'暂无描述')+'</div></div>' +
-        (krHtml?'<div class="detail-section"><div class="detail-label">关键结果</div>'+krHtml+'</div>':'') +
-        '<div class="ai-assist"><div class="ai-assist-title">🤖 AI 辅助</div><div class="ai-assist-content">'+(item.aiAssist?esc(item.aiAssist):'<span class="ai-assist-empty">暂无辅助内容</span>')+'</div></div>' +
-        '<div class="task-actions"><button class="btn-sm" onclick="event.stopPropagation();openEditModal(\'longterm\',\''+item.id+'\')">编辑</button><button class="btn-sm btn-danger" onclick="event.stopPropagation();deleteItem(\'longterm\',\''+item.id+'\')">删除</button></div>' +
       '</div>';
     area.appendChild(card);
   }
@@ -3088,16 +3912,30 @@ function toggleMonthlyToday(mid) {
   var key = getTodayStr()+'_'+mid;
   if(appData.monthlyCompleted[key]) delete appData.monthlyCompleted[key];
   else appData.monthlyCompleted[key] = true;
+  // 同步月度周期状态（同一任务两处入口保持一致）
+  var nowDone = !!appData.monthlyCompleted[key];
+  for(var i=0;i<appData.midterm.length;i++){
+    if(appData.midterm[i].id===mid){
+      appData.midterm[i].status = nowDone ? 'done' : 'wait';
+      break;
+    }
+  }
   saveData(appData); renderContent();
 }
 
 function toggleMidtermStatus(id) {
+  var isDone = false;
   for(var i=0;i<appData.midterm.length;i++){
     if(appData.midterm[i].id===id){
       appData.midterm[i].status = appData.midterm[i].status==='done'?'wait':'done';
+      isDone = appData.midterm[i].status==='done';
       break;
     }
   }
+  // 同步今日「月度到期」完成记录
+  var key = getTodayStr()+'_'+id;
+  if(isDone) appData.monthlyCompleted[key] = true;
+  else delete appData.monthlyCompleted[key];
   saveData(appData); renderContent();
 }
 
@@ -3133,9 +3971,6 @@ function openEditModal(tab, id) {
   } else if(tab==='midterm'){
     for(var i=0;i<appData.midterm.length;i++){ if(appData.midterm[i].id===id){ item=appData.midterm[i]; break; } }
     addModalType = 'midterm';
-  } else {
-    for(var i=0;i<appData.longterm.length;i++){ if(appData.longterm[i].id===id){ item=appData.longterm[i]; break; } }
-    addModalType = 'longterm';
   }
   document.getElementById('modal-title').textContent = '编辑事项';
   renderForm(addModalType, item);
@@ -3184,15 +4019,6 @@ function renderForm(type, item) {
         '<option value="important"'+(item&&item.priority==='important'?' selected':'')+'>重要</option>' +
         '<option value="routine"'+(item&&item.priority==='routine'?' selected':'')+'>日常</option>' +
       '</select></div>';
-  } else {
-    body.innerHTML =
-      '<div class="form-group"><label>标题</label><input id="f-title" value="'+(item?esc(item.title):'')+'"></div>' +
-      '<div class="form-group"><label>描述</label><textarea id="f-desc">'+(item?esc(item.desc):'')+'</textarea></div>' +
-      '<div class="form-group"><label>周期</label><select id="f-quarter">' +
-        '<option value="2026H2"'+(item&&item.quarter==='2026H2'?' selected':'')+'>2026下半年</option>' +
-        '<option value="2027H1"'+(item&&item.quarter==='2027H1'?' selected':'')+'>2027上半年</option>' +
-        '<option value="2027H2"'+(item&&item.quarter==='2027H2'?' selected':'')+'>2027下半年</option>' +
-      '</select></div>';
   }
 }
 
@@ -3227,14 +4053,6 @@ function saveItem() {
     } else {
       appData.midterm.push({ id:genId(), title:title, desc:desc, priority:document.getElementById('f-priority').value, status:'wait', progress:0, deadline:'', cycleDay:cycleDay, cycleLabel:cycleLabel, milestones:[], aiAssist:'' });
     }
-  } else {
-    if(editingId){
-      for(var i=0;i<appData.longterm.length;i++){
-        if(appData.longterm[i].id===editingId){ appData.longterm[i].title=title; appData.longterm[i].desc=desc; appData.longterm[i].quarter=document.getElementById('f-quarter').value; break; }
-      }
-    } else {
-      appData.longterm.push({ id:genId(), title:title, desc:desc, quarter:document.getElementById('f-quarter').value, keyResults:[], aiAssist:'' });
-    }
   }
 
   saveData(appData);
@@ -3267,6 +4085,45 @@ function doConfirm() { if(confirmCallback) confirmCallback(); closeConfirm(); }
 
 /* ===== 日历折叠 ===== */
 var calCollapsed = false;
+
+/* ===== 顶部面板折叠 ===== */
+var topCollapsed = true; // 默认折叠
+function toggleTopPanel() {
+  topCollapsed = !topCollapsed;
+  var inner = document.getElementById('top-panel-inner');
+  var arrow = document.getElementById('top-summary-arrow');
+  if(topCollapsed) {
+    inner.classList.add('collapsed');
+    arrow.classList.add('collapsed');
+  } else {
+    inner.classList.remove('collapsed');
+    arrow.classList.remove('collapsed');
+  }
+}
+function updateTopSummary() {
+  var now = new Date();
+  // 日期
+  var weekDays = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+  var dateEl = document.getElementById('top-summary-date');
+  if(dateEl) dateEl.textContent = (now.getMonth()+1)+'月'+now.getDate()+'日 '+weekDays[now.getDay()];
+  // 时间
+  var timeEl = document.getElementById('top-summary-time');
+  if(timeEl) timeEl.textContent = String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0')+':'+String(now.getSeconds()).padStart(2,'0');
+  // 天气（从缓存读）
+  var wEl = document.getElementById('top-summary-weather');
+  if(wEl) {
+    try {
+      var cached = localStorage.getItem('weather_cache_sh');
+      if(cached) {
+        var obj = JSON.parse(cached);
+        var cur = obj.data.current_condition[0];
+        var emoji = weatherEmoji(cur.weatherCode);
+        var temp = cur.temp_C;
+        wEl.innerHTML = '<span class=\"top-summary-weather-icon\">'+emoji+'</span><span class=\"top-summary-weather-temp\">'+temp+'°C</span>';
+      }
+    } catch(e) {}
+  }
+}
 function toggleCalendar() {
   calCollapsed = !calCollapsed;
   var body = document.getElementById('cal-body');
@@ -3436,8 +4293,22 @@ function clockLoop() {
 }
 
 /* ===== 每日自动重置 ===== */
+function getMonthStr() {
+  var d = new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+}
 function checkDailyReset() {
   var today = getTodayStr();
+  // 跨月重置：月度周期任务恢复到未完成状态
+  var thisMonth = getMonthStr();
+  if(appData.lastResetMonth !== thisMonth) {
+    for(var mi=0;mi<appData.midterm.length;mi++){
+      appData.midterm[mi].status = 'wait';
+      if(appData.midterm[mi].progress) appData.midterm[mi].progress = 0;
+    }
+    appData.lastResetMonth = thisMonth;
+    saveData(appData);
+  }
   if(appData.lastResetDate !== today) {
     // 新的一天：日常任务全部恢复为未完成
     for(var i=0;i<appData.daily.length;i++){
@@ -3451,6 +4322,18 @@ function checkDailyReset() {
     appData.monthlyCompleted = newMC;
     appData.lastResetDate = today;
     saveData(appData);
+  }
+  // 同步今日「月度到期」完成记录 → 月度周期状态（修复历史不一致，保证两处入口一致）
+  for(var sk in appData.monthlyCompleted){
+    if(sk.indexOf(today+'_') === 0){
+      var mid = sk.substring(today.length+1);
+      for(var si=0;si<appData.midterm.length;si++){
+        if(appData.midterm[si].id===mid && appData.midterm[si].status!=='done'){
+          appData.midterm[si].status = 'done';
+          saveData(appData);
+        }
+      }
+    }
   }
 }
 
@@ -3507,6 +4390,98 @@ function getUncompletedTasks() {
   return result;
 }
 
+/* ===== 天气模块（wttr.in 免费API） ===== */
+var WEATHER_CODE_MAP = {
+  '113':'晴','116':'多云','119':'阴','122':'阴','143':'雾','176':'小雨','179':'小雨','182':'小雨','185':'小雨',
+  '200':'雷阵雨','227':'小雪','230':'大雪','248':'雾','260':'雾','263':'小雨','266':'小雨','281':'小雨','284':'小雨',
+  '293':'小雨','296':'小雨','299':'中雨','302':'中雨','305':'大雨','308':'大雨','311':'暴雨','314':'暴雨','317':'雨夹雪',
+  '320':'雨夹雪','323':'小雪','326':'小雪','329':'大雪','332':'大雪','335':'暴雪','338':'暴雪','350':'雨夹雪','353':'阵雨',
+  '356':'阵雨','359':'阵雨','362':'雨夹雪','365':'雨夹雪','368':'小雪','371':'大雪','374':'雨夹雪','377':'雨夹雪','386':'雷阵雨',
+  '389':'雷阵雨','392':'雷阵雪','395':'雷阵雪'
+};
+function weatherDesc(code) {
+  var c = String(code);
+  return WEATHER_CODE_MAP[c] || '未知';
+}
+function weatherEmoji(code) {
+  var c = String(code);
+  if(c==='113') return '☀️';
+  if(c==='116') return '⛅';
+  if(c==='119'||c==='122') return '☁️';
+  if(c==='143'||c==='248'||c==='260') return '🌫️';
+  if(c==='200'||c==='386'||c==='389') return '⛈️';
+  if(c==='227'||c==='230'||c==='320'||c==='323'||c==='326'||c==='368'||c==='392'||c==='395') return '🌨️';
+  if(c==='329'||c==='332'||c==='335'||c=='338'||c==='371') return '❄️';
+  if(c==='317'||c==='350'||c==='362'||c==='365'||c==='374'||c==='377') return '🌧️';
+  return '🌧️';
+}
+function renderWeather(data) {
+  var sec = document.getElementById('weather-section');
+  if(!sec) return;
+  var cur = data.current_condition[0];
+  var today = data.weather[0];
+  var temp = cur.temp_C;
+  var feels = cur.FeelsLikeC;
+  var code = cur.weatherCode;
+  var desc = weatherDesc(code);
+  var emoji = weatherEmoji(code);
+  var maxT = today.maxtempC;
+  var minT = today.mintempC;
+  var humidity = cur.humidity;
+  var wind = cur.windspeedKmph;
+  var windDir = cur.winddir16Point;
+  sec.innerHTML = '' +
+    '<div class="weather-icon">'+emoji+'</div>' +
+    '<div class="weather-info">' +
+      '<div class="weather-temp">'+temp+'°C <small>体感'+feels+'°</small></div>' +
+      '<div class="weather-desc">'+desc+' · '+minT+'~'+maxT+'° · 湿度'+humidity+'% · '+windDir+wind+'km/h</div>' +
+    '</div>';
+}
+function renderWeatherError(msg) {
+  var sec = document.getElementById('weather-section');
+  if(!sec) return;
+  sec.innerHTML = '<div class="weather-loading">'+msg+'</div>';
+}
+function fetchWeather(force) {
+  var CACHE_KEY = 'weather_cache_sh';
+  var now = Date.now();
+  // 读缓存（30分钟内有效）
+  try {
+    var cached = localStorage.getItem(CACHE_KEY);
+    if(cached && !force) {
+      var obj = JSON.parse(cached);
+      if(now - obj.ts < 30*60*1000) {
+        renderWeather(obj.data);
+        updateTopSummary(); // 同步更新摘要栏天气
+        return;
+      }
+    }
+  } catch(e) {}
+  // 先显示加载中（仅强制刷新时）
+  if(force) renderWeatherError('正在刷新...');
+  var xhr = new XMLHttpRequest();
+  xhr.open('GET', 'https://wttr.in/Shanghai?format=j1', true);
+  xhr.timeout = 8000;
+  xhr.onload = function() {
+    if(xhr.status === 200) {
+      try {
+        var data = JSON.parse(xhr.responseText);
+        renderWeather(data);
+        updateTopSummary(); // 同步更新摘要栏天气
+        // 写缓存
+        try { localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: now, data: data })); } catch(e) {}
+      } catch(e) {
+        renderWeatherError('天气数据解析失败');
+      }
+    } else {
+      renderWeatherError('天气获取失败');
+    }
+  };
+  xhr.onerror = function() { renderWeatherError('网络不可用，点击重试'); };
+  xhr.ontimeout = function() { renderWeatherError('请求超时，点击重试'); };
+  xhr.send();
+}
+
 /* ===== 初始化 ===== */
 function init() {
   checkDailyReset();
@@ -3517,7 +4492,17 @@ function init() {
   renderContent();
   updateClockUI();
   clockLoop();
+  // 初始化顶部折叠状态（默认折叠）
+  var innerEl = document.getElementById('top-panel-inner');
+  var arrowEl = document.getElementById('top-summary-arrow');
+  if(innerEl) innerEl.classList.add('collapsed');
+  if(arrowEl) arrowEl.classList.add('collapsed');
+  updateTopSummary();
+  setInterval(function(){ updateTopSummary(); }, 1000); // 每秒更新摘要栏时间
   setInterval(clockLoop, 100); // 100ms刷新
+  // 天气：启动时获取，之后每30分钟刷新
+  fetchWeather(false);
+  setInterval(function(){ fetchWeather(false); }, 30*60*1000);
   // 每分钟检查一次是否跨日（长时间不关页面时）
   setInterval(function(){
     var today = getTodayStr();
