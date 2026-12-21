@@ -921,6 +921,26 @@ function loadData() {
       }
     } catch(e) {}
   }
+  // 内置补充：长城信用卡（银联），账单日每月18日 / 还款日每月7日
+  // 幂等：已存在同 id 跳过；用户在页面中删除过（deletedIds 记录）则不再补回
+  try {
+    if (!result.creditCards) result.creditCards = [];
+    var CC_SEED_ID = 'cc-changcheng-yinlian';
+    var ccSeedDeleted = (result.deletedIds || []).indexOf(CC_SEED_ID) >= 0;
+    var ccSeedExists = false;
+    for (var ci = 0; ci < result.creditCards.length; ci++) {
+      if (result.creditCards[ci].id === CC_SEED_ID) { ccSeedExists = true; break; }
+    }
+    if (!ccSeedExists && !ccSeedDeleted) {
+      result.creditCards.push({
+        id: CC_SEED_ID, bankName: '中国银行', cardName: '长城信用卡（银联）', cardLevel: '',
+        lastDigits: '', holderName: '', billingDay: 18, dueDay: 7,
+        annualFee: 0, feeWaiverType: 'none', feeWaiverCondition: '', feeWaiverCount: '',
+        benefits: [], status: 'active', createdAt: getTodayStr()
+      });
+      saveData(result);
+    }
+  } catch(e) {}
   return result;
 }
 
@@ -1501,7 +1521,7 @@ function renderCreditCards(area) {
     var bankColor = CC_BANK_ICONS[card.bankName] || CC_BANK_ICONS['其他'];
     var bankEmoji = CC_BANK_EMOJI[card.bankName] || CC_BANK_EMOJI['其他'];
     var levelClass = 'lv-' + (card.cardLevel || 'common');
-    var levelText = { common:'普卡', gold:'金卡', platinum:'白金卡', diamond:'钻石卡' }[card.cardLevel] || '普卡';
+    var levelText = { common:'普卡', gold:'金卡', platinum:'白金卡', diamond:'钻石卡' }[card.cardLevel] || '';
 
     // 年费状态
     var feeClass = 'fee-free';
@@ -1545,7 +1565,7 @@ function renderCreditCards(area) {
           '<div class="cc-card-name">' + esc(card.cardName) + (card.lastDigits ? ' 尾号' + esc(card.lastDigits) : '') + '</div>' +
           '<div class="cc-card-no">' + esc(card.bankName) + ' · ' + (card.holderName ? esc(card.holderName) : '') + '</div>' +
         '</div>' +
-        '<span class="cc-level-badge ' + levelClass + '">' + levelText + '</span>' +
+        (levelText ? '<span class="cc-level-badge ' + levelClass + '">' + levelText + '</span>' : '') +
         statusTag +
       '</div>' +
       '<div class="cc-card-body">' +
