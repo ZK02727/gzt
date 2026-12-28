@@ -638,6 +638,10 @@ body { font-family:"Segoe UI","微软雅黑","Microsoft YaHei",system-ui,sans-se
 .voucher-meta { font-size:11px; color:var(--text-muted); margin-top:6px; min-height:15px; }
 .voucher-actions { display:flex; justify-content:flex-end; gap:6px; margin-top:12px; }
 .voucher-empty { text-align:center; padding:40px 20px; color:var(--text-muted); }
+.voucher-card.is-pending::before { background:linear-gradient(90deg,#f59e0b,#fbbf24); }
+.voucher-card.is-pending .voucher-amount { color:var(--text-muted); }
+.voucher-tag.is-pending { background:rgba(245,158,11,0.14); color:#d97706; }
+.voucher-pending-note { font-size:12px; color:#d97706; font-weight:600; margin-top:6px; }
 </style>
 </head>
 <body>
@@ -866,10 +870,17 @@ var DEFAULT_DATA = {
   memos: [],       // 快捷便签 {id, content, color, createdAt, pinned}
   countdowns: [],  // 日期提醒 {id, title, date, icon, repeat, createdAt}
   creditCards: [], // 信用卡管理 {id, bankName, bankIcon, cardName, cardLevel, lastDigits, holderName, billingDay, dueDay, annualFee, feeWaiverType, feeWaiverCondition, feeWaiverCount, benefits:[{name, cycle}], status, createdAt}
-  vouchers: [      // 卡券余额 {id, name, tag, amount, note, updatedAt, createdAt}
+  vouchers: [      // 卡券余额 {id, name, tag, amount, note, status?, updatedAt, createdAt}；status:'pending' 表示未充值（不计入可用合计）
     { id:'vc-nahaoyingyu', name:'纳好影娱', tag:'小程序', amount:350, note:'', updatedAt:'2026-12-28', createdAt:'2026-12-28' },
     { id:'vc-dongfangfuli', name:'东方福利网', tag:'小程序', amount:530.3, note:'', updatedAt:'2026-12-28', createdAt:'2026-12-28' },
-    { id:'vc-dongfuzhenxuan', name:'东福甄选', tag:'小程序', amount:510, note:'', updatedAt:'2026-12-28', createdAt:'2026-12-28' }
+    { id:'vc-dongfuzhenxuan', name:'东福甄选', tag:'小程序', amount:510, note:'', updatedAt:'2026-12-28', createdAt:'2026-12-28' },
+    { id:'vc-baifude', name:'百福得', tag:'APP', amount:731, note:'', updatedAt:'2026-12-28', createdAt:'2026-12-28' },
+    { id:'vc-benlai', name:'本来生活', tag:'APP', amount:0, note:'', updatedAt:'2026-12-28', createdAt:'2026-12-28' },
+    { id:'vc-dingdong', name:'叮咚买菜', tag:'APP', amount:0, note:'', updatedAt:'2026-12-28', createdAt:'2026-12-28' },
+    { id:'vc-tmall', name:'天猫超市', tag:'APP', amount:50, note:'', updatedAt:'2026-12-28', createdAt:'2026-12-28' },
+    { id:'vc-jd', name:'京东', tag:'APP', amount:1638.85, note:'', updatedAt:'2026-12-28', createdAt:'2026-12-28' },
+    { id:'vc-fascino', name:'FASCINO', tag:'小程序', amount:1000, note:'', updatedAt:'2026-12-28', createdAt:'2026-12-28' },
+    { id:'vc-nahaofuli', name:'纳好福利', tag:'小程序', amount:1100, note:'', status:'pending', updatedAt:'2026-12-28', createdAt:'2026-12-28' }
   ],
   deletedIds: []   // 已删除条目的id集合（防云端合并复活）
   ,mealPlans: {}   // 每周菜单 { 'YYYY-Www': { '1': {breakfast:'', lunch:'', dinner:''}, ... }, shopping: {...} }
@@ -975,7 +986,14 @@ function loadData() {
     var VS_SEEDS = [
       { id:'vc-nahaoyingyu', name:'纳好影娱', tag:'小程序', amount:350, note:'', updatedAt:'2026-12-28', createdAt:'2026-12-28' },
       { id:'vc-dongfangfuli', name:'东方福利网', tag:'小程序', amount:530.3, note:'', updatedAt:'2026-12-28', createdAt:'2026-12-28' },
-      { id:'vc-dongfuzhenxuan', name:'东福甄选', tag:'小程序', amount:510, note:'', updatedAt:'2026-12-28', createdAt:'2026-12-28' }
+      { id:'vc-dongfuzhenxuan', name:'东福甄选', tag:'小程序', amount:510, note:'', updatedAt:'2026-12-28', createdAt:'2026-12-28' },
+      { id:'vc-baifude', name:'百福得', tag:'APP', amount:731, note:'', updatedAt:'2026-12-28', createdAt:'2026-12-28' },
+      { id:'vc-benlai', name:'本来生活', tag:'APP', amount:0, note:'', updatedAt:'2026-12-28', createdAt:'2026-12-28' },
+      { id:'vc-dingdong', name:'叮咚买菜', tag:'APP', amount:0, note:'', updatedAt:'2026-12-28', createdAt:'2026-12-28' },
+      { id:'vc-tmall', name:'天猫超市', tag:'APP', amount:50, note:'', updatedAt:'2026-12-28', createdAt:'2026-12-28' },
+      { id:'vc-jd', name:'京东', tag:'APP', amount:1638.85, note:'', updatedAt:'2026-12-28', createdAt:'2026-12-28' },
+      { id:'vc-fascino', name:'FASCINO', tag:'小程序', amount:1000, note:'', updatedAt:'2026-12-28', createdAt:'2026-12-28' },
+      { id:'vc-nahaofuli', name:'纳好福利', tag:'小程序', amount:1100, note:'', status:'pending', updatedAt:'2026-12-28', createdAt:'2026-12-28' }
     ];
     var vsChanged = false;
     for (var vi = 0; vi < VS_SEEDS.length; vi++) {
@@ -1530,15 +1548,19 @@ function renderVouchers(area) {
   if (!appData.vouchers) appData.vouchers = [];
   area.innerHTML = '';
   var list = appData.vouchers;
-  var total = 0;
-  for (var i = 0; i < list.length; i++) total += Number(list[i].amount) || 0;
+  var total = 0, pendingTotal = 0, okCount = 0, pendingCount = 0;
+  for (var i = 0; i < list.length; i++) {
+    if (list[i].status === 'pending') { pendingTotal += Number(list[i].amount) || 0; pendingCount++; }
+    else { total += Number(list[i].amount) || 0; okCount++; }
+  }
 
   var summary = document.createElement('div');
   summary.className = 'voucher-summary fade-in';
   summary.innerHTML =
     '<div>' +
-      '<div class="voucher-summary-label">卡券余额合计（' + list.length + ' 张）</div>' +
+      '<div class="voucher-summary-label">可用余额合计（可用 ' + okCount + ' 张 · 共 ' + list.length + ' 张）</div>' +
       '<div class="voucher-summary-total">' + fmtVoucherMoney(total) + '</div>' +
+      (pendingCount ? '<div class="voucher-pending-note">另有 ' + pendingCount + ' 张未充值：' + fmtVoucherMoney(pendingTotal) + '（不计入合计）</div>' : '') +
     '</div>' +
     '<div class="voucher-summary-side">' +
       '<span class="voucher-summary-count">用完后点卡片上的「编辑」更新余额</span>' +
@@ -1562,18 +1584,23 @@ function renderVouchers(area) {
 
 function createVoucherCard(item) {
   var card = document.createElement('div');
-  card.className = 'voucher-card fade-in';
+  var isPending = item.status === 'pending';
+  card.className = 'voucher-card fade-in' + (isPending ? ' is-pending' : '');
   var metaParts = [];
   if (item.note) metaParts.push(esc(item.note));
   if (item.updatedAt) metaParts.push('更新于 ' + esc(item.updatedAt));
   card.innerHTML =
     '<div class="voucher-card-top">' +
       '<div class="voucher-name">' + esc(item.name) + '</div>' +
-      '<span class="voucher-tag">' + esc(item.tag || '小程序') + '</span>' +
+      '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">' +
+        '<span class="voucher-tag">' + esc(item.tag || '小程序') + '</span>' +
+        (isPending ? '<span class="voucher-tag is-pending">未充值</span>' : '') +
+      '</div>' +
     '</div>' +
     '<div class="voucher-amount">' + fmtVoucherMoney(item.amount) + '</div>' +
     '<div class="voucher-meta">' + metaParts.join(' · ') + '</div>' +
     '<div class="voucher-actions">' +
+      (isPending ? '<button class="btn-sm" onclick="markVoucherRecharged(\'' + item.id + '\')">已充值</button>' : '') +
       '<button class="btn-sm" onclick="openVoucherModal(\'' + item.id + '\')">编辑</button>' +
       '<button class="btn-sm btn-danger" onclick="deleteVoucher(\'' + item.id + '\')">删除</button>' +
     '</div>';
@@ -1589,6 +1616,7 @@ function openVoucherModal(editId) {
     }
   }
   var curTag = item ? (item.tag || '小程序') : '小程序';
+  var curStatus = item ? (item.status === 'pending' ? 'pending' : 'ok') : 'ok';
   var tagList = VOUCHER_TAGS.slice();
   if (tagList.indexOf(curTag) < 0) tagList.push(curTag);
   var tagHtml = '';
@@ -1613,6 +1641,7 @@ function openVoucherModal(editId) {
       '<div class="nm-body">' +
         '<div class="nm-field"><label class="nm-label">名称</label><input class="nm-input" id="vc-name" value="' + (item ? esc(item.name) : '') + '" placeholder="如：纳好影娱"></div>' +
         '<div class="nm-field"><label class="nm-label">标签</label><div class="nm-chips">' + tagHtml + '</div><input type="hidden" id="vc-tag" value="' + esc(curTag) + '"></div>' +
+        '<div class="nm-field"><label class="nm-label">状态</label><div class="nm-chips"><span class="nm-chip' + (curStatus === 'ok' ? ' active' : '') + '" onclick="selectVoucherStatus(this)">已充值</span><span class="nm-chip' + (curStatus === 'pending' ? ' active' : '') + '" onclick="selectVoucherStatus(this)">未充值</span></div><input type="hidden" id="vc-status" value="' + curStatus + '"></div>' +
         '<div class="nm-field"><label class="nm-label">余额（元）</label><input class="nm-input" id="vc-amount" type="number" step="0.01" min="0" value="' + (item ? item.amount : '') + '" placeholder="如：350"></div>' +
         '<div class="nm-field"><label class="nm-label">备注（可选）</label><input class="nm-input" id="vc-note" value="' + (item ? esc(item.note || '') : '') + '" placeholder="如：电影票通兑"></div>' +
       '</div>' +
@@ -1630,6 +1659,13 @@ function selectVoucherTag(el) {
   document.getElementById('vc-tag').value = el.textContent;
 }
 
+function selectVoucherStatus(el) {
+  var siblings = el.parentNode.querySelectorAll('.nm-chip');
+  for (var i = 0; i < siblings.length; i++) siblings[i].classList.remove('active');
+  el.classList.add('active');
+  document.getElementById('vc-status').value = el.textContent === '未充值' ? 'pending' : 'ok';
+}
+
 function closeVoucherModal() {
   var modal = document.getElementById('note-modal');
   if (modal) modal.classList.remove('show');
@@ -1639,6 +1675,7 @@ function closeVoucherModal() {
 function saveVoucher() {
   var name = document.getElementById('vc-name').value.trim();
   var tag = document.getElementById('vc-tag').value || '小程序';
+  var status = document.getElementById('vc-status').value || 'ok';
   var amountRaw = document.getElementById('vc-amount').value;
   var note = document.getElementById('vc-note').value.trim();
   if (!name) { alert('请输入卡券名称'); return; }
@@ -1653,12 +1690,13 @@ function saveVoucher() {
         appData.vouchers[i].tag = tag;
         appData.vouchers[i].amount = amount;
         appData.vouchers[i].note = note;
+        appData.vouchers[i].status = status;
         appData.vouchers[i].updatedAt = getTodayStr();
         break;
       }
     }
   } else {
-    appData.vouchers.push({ id: genId(), name: name, tag: tag, amount: amount, note: note, updatedAt: getTodayStr(), createdAt: getTodayStr() });
+    appData.vouchers.push({ id: genId(), name: name, tag: tag, amount: amount, note: note, status: status, updatedAt: getTodayStr(), createdAt: getTodayStr() });
   }
   saveData(appData);
   closeVoucherModal();
@@ -1677,6 +1715,22 @@ function deleteVoucher(id) {
     renderContent();
   };
   document.getElementById('confirm-text').textContent = '确定删除此卡券记录？';
+  document.getElementById('modal-confirm').classList.add('show');
+}
+
+function markVoucherRecharged(id) {
+  var target = null;
+  for (var i = 0; i < (appData.vouchers || []).length; i++) {
+    if (appData.vouchers[i].id === id) { target = appData.vouchers[i]; break; }
+  }
+  if (!target) return;
+  confirmCallback = function() {
+    target.status = 'ok';
+    target.updatedAt = getTodayStr();
+    saveData(appData);
+    renderContent();
+  };
+  document.getElementById('confirm-text').textContent = '确认「' + target.name + '」已充值？确认后计入可用余额合计。';
   document.getElementById('modal-confirm').classList.add('show');
 }
 
@@ -2229,8 +2283,12 @@ function renderStats() {
     el.innerHTML = '<span>共 <span>'+cc.length+'</span> 张</span><span>在用 <span style="color:#22c55e">'+ccActive+'</span></span><span>年费合计 <span style="color:#f59e0b">¥'+ccFee.toLocaleString()+'</span></span>';
   } else if(currentTab === 'vouchers'){
     var vlist = appData.vouchers||[];
-    var vtotal = 0; for(var i=0;i<vlist.length;i++){ vtotal += Number(vlist[i].amount)||0; }
-    el.innerHTML = '<span>卡券 <span>'+vlist.length+'</span> 张</span><span>余额合计 <span>¥'+vtotal.toLocaleString('zh-CN',{minimumFractionDigits:2, maximumFractionDigits:2})+'</span></span>';
+    var vtotal = 0, vpending = 0;
+    for(var i=0;i<vlist.length;i++){
+      if(vlist[i].status === 'pending'){ vpending += Number(vlist[i].amount)||0; }
+      else { vtotal += Number(vlist[i].amount)||0; }
+    }
+    el.innerHTML = '<span>卡券 <span>'+vlist.length+'</span> 张</span><span>可用合计 <span>¥'+vtotal.toLocaleString('zh-CN',{minimumFractionDigits:2, maximumFractionDigits:2})+'</span></span>' + (vpending ? '<span>未充值 <span style="color:#d97706">¥'+vpending.toLocaleString('zh-CN',{minimumFractionDigits:2, maximumFractionDigits:2})+'</span></span>' : '');
   } else if(currentTab === 'estimator'){
     el.innerHTML = '<span>本地估价工具 · 联网搜索各平台二手行情</span>';
   } else if(currentTab === 'sites'){
