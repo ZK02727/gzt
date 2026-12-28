@@ -620,6 +620,24 @@ body { font-family:"Segoe UI","微软雅黑","Microsoft YaHei",system-ui,sans-se
 .diet-summary-value small { font-size:12px; color:var(--text-muted); font-weight:400; }
 .diet-empty { text-align:center; padding:50px 20px; color:var(--text-muted); }
 .diet-empty-icon { font-size:44px; margin-bottom:10px; }
+
+/* ===== 卡券余额 ===== */
+.voucher-summary { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; background:linear-gradient(135deg,rgba(99,102,241,0.12),rgba(118,75,162,0.10)); border:1px solid rgba(99,102,241,0.18); border-radius:var(--radius-lg); padding:18px 24px; margin-bottom:16px; }
+.voucher-summary-label { font-size:12px; color:var(--text-secondary); margin-bottom:4px; }
+.voucher-summary-total { font-size:34px; font-weight:800; letter-spacing:-0.5px; background:linear-gradient(135deg,#6366f1,#764ba2); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; line-height:1.15; }
+.voucher-summary-side { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+.voucher-summary-count { font-size:12px; color:var(--text-muted); }
+.voucher-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:16px; }
+.voucher-card { position:relative; overflow:hidden; background:var(--glass-bg); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); border:1px solid var(--glass-border); border-radius:var(--radius-lg); box-shadow:var(--glass-shadow); padding:20px 22px 16px; transition:var(--transition); }
+.voucher-card:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(31,38,135,0.18); }
+.voucher-card::before { content:''; position:absolute; top:0; left:0; right:0; height:4px; background:linear-gradient(90deg,#6366f1,#a855f7); }
+.voucher-card-top { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
+.voucher-name { font-size:16px; font-weight:700; color:var(--text-primary); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.voucher-tag { flex-shrink:0; font-size:11px; font-weight:600; padding:3px 10px; border-radius:12px; background:var(--accent-light); color:var(--accent); }
+.voucher-amount { font-size:30px; font-weight:800; color:var(--text-primary); letter-spacing:-0.5px; line-height:1.2; }
+.voucher-meta { font-size:11px; color:var(--text-muted); margin-top:6px; min-height:15px; }
+.voucher-actions { display:flex; justify-content:flex-end; gap:6px; margin-top:12px; }
+.voucher-empty { text-align:center; padding:40px 20px; color:var(--text-muted); }
 </style>
 </head>
 <body>
@@ -670,6 +688,11 @@ body { font-family:"Segoe UI","微软雅黑","Microsoft YaHei",system-ui,sans-se
       <span class="nav-icon">💳</span>
       <span class="nav-label">信用卡管理</span>
       <span class="nav-badge" id="badge-creditcard">0</span>
+    </div>
+    <div class="nav-item" data-tab="vouchers" onclick="switchTab('vouchers')">
+      <span class="nav-icon">🎫</span>
+      <span class="nav-label">卡券余额</span>
+      <span class="nav-badge" id="badge-vouchers">0</span>
     </div>
     <div class="nav-divider"></div>
     <div class="nav-item" data-tab="sites" onclick="switchTab('sites')">
@@ -843,6 +866,11 @@ var DEFAULT_DATA = {
   memos: [],       // 快捷便签 {id, content, color, createdAt, pinned}
   countdowns: [],  // 日期提醒 {id, title, date, icon, repeat, createdAt}
   creditCards: [], // 信用卡管理 {id, bankName, bankIcon, cardName, cardLevel, lastDigits, holderName, billingDay, dueDay, annualFee, feeWaiverType, feeWaiverCondition, feeWaiverCount, benefits:[{name, cycle}], status, createdAt}
+  vouchers: [      // 卡券余额 {id, name, tag, amount, note, updatedAt, createdAt}
+    { id:'vc-nahaoyingyu', name:'纳好影娱', tag:'小程序', amount:350, note:'', updatedAt:'2026-12-28', createdAt:'2026-12-28' },
+    { id:'vc-dongfangfuli', name:'东方福利网', tag:'小程序', amount:530.3, note:'', updatedAt:'2026-12-28', createdAt:'2026-12-28' },
+    { id:'vc-dongfuzhenxuan', name:'东福甄选', tag:'小程序', amount:510, note:'', updatedAt:'2026-12-28', createdAt:'2026-12-28' }
+  ],
   deletedIds: []   // 已删除条目的id集合（防云端合并复活）
   ,mealPlans: {}   // 每周菜单 { 'YYYY-Www': { '1': {breakfast:'', lunch:'', dinner:''}, ... }, shopping: {...} }
   ,dietRecords: {} // 饮食记录 { 'YYYY-MM-DD': { meals:[{id,name,kcal,mealType,time}], water: 0 } }
@@ -857,7 +885,7 @@ var INITIAL_CLOUD_DATA = {"daily":[{"id":"d1a","title":"\u5fae\u535a+X\u5e73\u53
 /* ============================================================ */
 /* ===== 本地AI辅助数据（由每日脚本自动写入，勿手动修改） ===== */
 /* ============================================================ */
-var LOCAL_AI_DATA = {"daily": [{"id": "d12", "aiAssist": "【黄金走势 - 2026-12-24】\n心里反复琢磨：这波金价确实已经涨了不少了，那要不要动？但在这个位置追高不太划算，盯着那几个支撑位能不能守住，所以保持现有仓位，不加也不减。\n\n【每日想法 - 2026-12-24】\n随便记几笔：一是昨晚没睡好，翻来覆去的折腾了半天；二是精神还不错，比昨天好一些；三是说不上特别开心，但也不糟；四是这雨下得人心情都有点潮；五是上午紧凑，下午能松快点。成年人的世界哪有容易二字，谁不是咬牙一步步走过来的呢？", "updateTime": "2026-12-24T11:23:11.820058"}, {"id": "d3", "aiAssist": "2026年12月24日 北交所打新速报\n\n今日无北交所新股申购。\n无需资金准备，正常操作即可。\n\n下次有新股时将自动推送分析报告。", "updateTime": "2026-12-24T07:00:02.277299"}]};
+var LOCAL_AI_DATA = {"daily": [{"id": "d12", "aiAssist": "【黄金走势 - 2026-12-28】\n就看最近这几个关键数据了，其实黄金这段时间表现确实不错，但在这个位置追高不太划算。操作上方向不明就少动多看。\n\n【每日想法 - 2026-12-28】\n今天状态怎么样？精神还不错，比昨天好一些。睡眠呢？昨晚睡得不错，早上醒的时候还想再眯一会儿。心情呢？今天心情还不错。哦对了，总算出太阳了，心情好不少。工作嘛，该忙的忙完了，下午可以缓口气。心态放平，日子怎么过都是过，开心点总比丧着强。", "updateTime": "2026-12-28T08:30:03.001028"}, {"id": "d3", "aiAssist": "2026年12月28日 北交所打新速报\n\n今日无北交所新股申购。\n无需资金准备，正常操作即可。\n\n下次有新股时将自动推送分析报告。", "updateTime": "2026-12-28T07:00:01.714399"}]};
 
 var STORAGE_KEY = 'workbench_v4'; // 旧版localStorage key（兼容迁移）
 
@@ -940,6 +968,26 @@ function loadData() {
       });
       saveData(result);
     }
+  } catch(e) {}
+  // 内置补充：卡券余额（小程序卡券），仅首次补入；已存在同 id 跳过，删除过的不再补回
+  try {
+    if (!result.vouchers) result.vouchers = [];
+    var VS_SEEDS = [
+      { id:'vc-nahaoyingyu', name:'纳好影娱', tag:'小程序', amount:350, note:'', updatedAt:'2026-12-28', createdAt:'2026-12-28' },
+      { id:'vc-dongfangfuli', name:'东方福利网', tag:'小程序', amount:530.3, note:'', updatedAt:'2026-12-28', createdAt:'2026-12-28' },
+      { id:'vc-dongfuzhenxuan', name:'东福甄选', tag:'小程序', amount:510, note:'', updatedAt:'2026-12-28', createdAt:'2026-12-28' }
+    ];
+    var vsChanged = false;
+    for (var vi = 0; vi < VS_SEEDS.length; vi++) {
+      var vs = VS_SEEDS[vi];
+      var vsDeleted = (result.deletedIds || []).indexOf(vs.id) >= 0;
+      var vsExists = false;
+      for (var vj = 0; vj < result.vouchers.length; vj++) {
+        if (result.vouchers[vj].id === vs.id) { vsExists = true; break; }
+      }
+      if (!vsExists && !vsDeleted) { result.vouchers.push(vs); vsChanged = true; }
+    }
+    if (vsChanged) saveData(result);
   } catch(e) {}
   return result;
 }
@@ -1468,6 +1516,171 @@ function deleteCountdown(id) {
 
 
 /* ============================================================ */
+/* ===== 卡券余额（小程序卡券速查） ===== */
+/* ============================================================ */
+var VOUCHER_TAGS = ['小程序','APP','卡券','其他'];
+var voucherEditId = null;
+
+function fmtVoucherMoney(n) {
+  var v = Number(n) || 0;
+  return '¥' + v.toLocaleString('zh-CN', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+
+function renderVouchers(area) {
+  if (!appData.vouchers) appData.vouchers = [];
+  area.innerHTML = '';
+  var list = appData.vouchers;
+  var total = 0;
+  for (var i = 0; i < list.length; i++) total += Number(list[i].amount) || 0;
+
+  var summary = document.createElement('div');
+  summary.className = 'voucher-summary fade-in';
+  summary.innerHTML =
+    '<div>' +
+      '<div class="voucher-summary-label">卡券余额合计（' + list.length + ' 张）</div>' +
+      '<div class="voucher-summary-total">' + fmtVoucherMoney(total) + '</div>' +
+    '</div>' +
+    '<div class="voucher-summary-side">' +
+      '<span class="voucher-summary-count">用完后点卡片上的「编辑」更新余额</span>' +
+      '<button class="note-add-btn" style="margin-bottom:0;" onclick="openVoucherModal()">＋ 添加卡券</button>' +
+    '</div>';
+  area.appendChild(summary);
+
+  if (!list.length) {
+    var empty = document.createElement('div');
+    empty.className = 'voucher-empty';
+    empty.innerHTML = '<div style="font-size:40px;margin-bottom:8px;">🎫</div><p>还没有卡券记录</p><p style="font-size:12px;color:#bbb;margin-top:4px;">点右上角「添加卡券」记一笔</p>';
+    area.appendChild(empty);
+    return;
+  }
+
+  var grid = document.createElement('div');
+  grid.className = 'voucher-grid fade-in';
+  for (var j = 0; j < list.length; j++) grid.appendChild(createVoucherCard(list[j]));
+  area.appendChild(grid);
+}
+
+function createVoucherCard(item) {
+  var card = document.createElement('div');
+  card.className = 'voucher-card fade-in';
+  var metaParts = [];
+  if (item.note) metaParts.push(esc(item.note));
+  if (item.updatedAt) metaParts.push('更新于 ' + esc(item.updatedAt));
+  card.innerHTML =
+    '<div class="voucher-card-top">' +
+      '<div class="voucher-name">' + esc(item.name) + '</div>' +
+      '<span class="voucher-tag">' + esc(item.tag || '小程序') + '</span>' +
+    '</div>' +
+    '<div class="voucher-amount">' + fmtVoucherMoney(item.amount) + '</div>' +
+    '<div class="voucher-meta">' + metaParts.join(' · ') + '</div>' +
+    '<div class="voucher-actions">' +
+      '<button class="btn-sm" onclick="openVoucherModal(\'' + item.id + '\')">编辑</button>' +
+      '<button class="btn-sm btn-danger" onclick="deleteVoucher(\'' + item.id + '\')">删除</button>' +
+    '</div>';
+  return card;
+}
+
+function openVoucherModal(editId) {
+  voucherEditId = editId || null;
+  var item = null;
+  if (voucherEditId) {
+    for (var i = 0; i < (appData.vouchers || []).length; i++) {
+      if (appData.vouchers[i].id === voucherEditId) { item = appData.vouchers[i]; break; }
+    }
+  }
+  var curTag = item ? (item.tag || '小程序') : '小程序';
+  var tagList = VOUCHER_TAGS.slice();
+  if (tagList.indexOf(curTag) < 0) tagList.push(curTag);
+  var tagHtml = '';
+  for (var t = 0; t < tagList.length; t++) {
+    tagHtml += '<span class="nm-chip' + (tagList[t] === curTag ? ' active' : '') + '" onclick="selectVoucherTag(this)">' + esc(tagList[t]) + '</span>';
+  }
+
+  var modal = document.getElementById('note-modal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'note-modal';
+    modal.className = 'nm-overlay';
+    document.body.appendChild(modal);
+  }
+  modal.className = 'nm-overlay show';
+  modal.innerHTML =
+    '<div class="nm-dialog" style="max-width:480px;">' +
+      '<div class="nm-header">' +
+        '<h3>' + (voucherEditId ? '编辑卡券' : '添加卡券') + '</h3>' +
+        '<button class="nm-close" onclick="closeVoucherModal()">&times;</button>' +
+      '</div>' +
+      '<div class="nm-body">' +
+        '<div class="nm-field"><label class="nm-label">名称</label><input class="nm-input" id="vc-name" value="' + (item ? esc(item.name) : '') + '" placeholder="如：纳好影娱"></div>' +
+        '<div class="nm-field"><label class="nm-label">标签</label><div class="nm-chips">' + tagHtml + '</div><input type="hidden" id="vc-tag" value="' + esc(curTag) + '"></div>' +
+        '<div class="nm-field"><label class="nm-label">余额（元）</label><input class="nm-input" id="vc-amount" type="number" step="0.01" min="0" value="' + (item ? item.amount : '') + '" placeholder="如：350"></div>' +
+        '<div class="nm-field"><label class="nm-label">备注（可选）</label><input class="nm-input" id="vc-note" value="' + (item ? esc(item.note || '') : '') + '" placeholder="如：电影票通兑"></div>' +
+      '</div>' +
+      '<div class="nm-footer">' +
+        '<button class="nm-btn nm-btn-cancel" onclick="closeVoucherModal()">取消</button>' +
+        '<button class="nm-btn nm-btn-save" onclick="saveVoucher()">保存</button>' +
+      '</div>' +
+    '</div>';
+}
+
+function selectVoucherTag(el) {
+  var siblings = el.parentNode.querySelectorAll('.nm-chip');
+  for (var i = 0; i < siblings.length; i++) siblings[i].classList.remove('active');
+  el.classList.add('active');
+  document.getElementById('vc-tag').value = el.textContent;
+}
+
+function closeVoucherModal() {
+  var modal = document.getElementById('note-modal');
+  if (modal) modal.classList.remove('show');
+  voucherEditId = null;
+}
+
+function saveVoucher() {
+  var name = document.getElementById('vc-name').value.trim();
+  var tag = document.getElementById('vc-tag').value || '小程序';
+  var amountRaw = document.getElementById('vc-amount').value;
+  var note = document.getElementById('vc-note').value.trim();
+  if (!name) { alert('请输入卡券名称'); return; }
+  var amount = parseFloat(amountRaw);
+  if (isNaN(amount) || amount < 0) { alert('请输入正确的余额（不小于 0 的数字）'); return; }
+  amount = Math.round(amount * 100) / 100;
+  if (!appData.vouchers) appData.vouchers = [];
+  if (voucherEditId) {
+    for (var i = 0; i < appData.vouchers.length; i++) {
+      if (appData.vouchers[i].id === voucherEditId) {
+        appData.vouchers[i].name = name;
+        appData.vouchers[i].tag = tag;
+        appData.vouchers[i].amount = amount;
+        appData.vouchers[i].note = note;
+        appData.vouchers[i].updatedAt = getTodayStr();
+        break;
+      }
+    }
+  } else {
+    appData.vouchers.push({ id: genId(), name: name, tag: tag, amount: amount, note: note, updatedAt: getTodayStr(), createdAt: getTodayStr() });
+  }
+  saveData(appData);
+  closeVoucherModal();
+  renderContent();
+}
+
+function deleteVoucher(id) {
+  confirmCallback = function() {
+    var newArr = [];
+    for (var i = 0; i < (appData.vouchers || []).length; i++) {
+      if (appData.vouchers[i].id !== id) newArr.push(appData.vouchers[i]);
+    }
+    appData.vouchers = newArr;
+    recordDeleted(id);
+    saveData(appData);
+    renderContent();
+  };
+  document.getElementById('confirm-text').textContent = '确定删除此卡券记录？';
+  document.getElementById('modal-confirm').classList.add('show');
+}
+
+/* ============================================================ */
 /* ===== 信用卡管理 ===== */
 /* ============================================================ */
 var CC_BANK_ICONS = {
@@ -1915,7 +2128,7 @@ function switchTab(tab) {
     if(items[i].getAttribute('data-tab')===tab) items[i].classList.add('active');
     else items[i].classList.remove('active');
   }
-  var titles = {daily:'今日待办', midterm:'月度周期', special:'专项任务', booknotes:'读书笔记', movienotes:'影视笔记', memos:'快捷便签', countdown:'日期提醒', creditcard:'信用卡管理', estimator:'二手估价', sites:'网站集合', mealplan:'每周菜单', diet:'饮食营养'};
+  var titles = {daily:'今日待办', midterm:'月度周期', special:'专项任务', booknotes:'读书笔记', movienotes:'影视笔记', memos:'快捷便签', countdown:'日期提醒', creditcard:'信用卡管理', vouchers:'卡券余额', estimator:'二手估价', sites:'网站集合', mealplan:'每周菜单', diet:'饮食营养'};
   document.getElementById('main-title').textContent = titles[tab];
   renderContent();
 }
@@ -1956,6 +2169,7 @@ function updateBadges() {
   // 日期提醒不显示数量徽标
   document.getElementById('badge-countdown').style.display = 'none';
   setBadge('badge-creditcard', (appData.creditCards||[]).length);
+  setBadge('badge-vouchers', (appData.vouchers||[]).length);
   // 饮食相关徽标（已移至网站集合，徽标元素可能不存在）
   var mealCountEl = document.getElementById('badge-mealplan');
   if(mealCountEl){ setBadge('badge-mealplan', countWeekData()); }
@@ -2013,6 +2227,10 @@ function renderStats() {
     var cc = appData.creditCards||[];
     var ccActive=0,ccFee=0; for(var i=0;i<cc.length;i++){ if(cc[i].status!=='closed'){ ccActive++; ccFee+=(cc[i].annualFee||0); } }
     el.innerHTML = '<span>共 <span>'+cc.length+'</span> 张</span><span>在用 <span style="color:#22c55e">'+ccActive+'</span></span><span>年费合计 <span style="color:#f59e0b">¥'+ccFee.toLocaleString()+'</span></span>';
+  } else if(currentTab === 'vouchers'){
+    var vlist = appData.vouchers||[];
+    var vtotal = 0; for(var i=0;i<vlist.length;i++){ vtotal += Number(vlist[i].amount)||0; }
+    el.innerHTML = '<span>卡券 <span>'+vlist.length+'</span> 张</span><span>余额合计 <span>¥'+vtotal.toLocaleString('zh-CN',{minimumFractionDigits:2, maximumFractionDigits:2})+'</span></span>';
   } else if(currentTab === 'estimator'){
     el.innerHTML = '<span>本地估价工具 · 联网搜索各平台二手行情</span>';
   } else if(currentTab === 'sites'){
@@ -2043,6 +2261,7 @@ function renderContent() {
   else if(currentTab === 'memos') renderMemos(area);
   else if(currentTab === 'countdown') renderCountdowns(area);
   else if(currentTab === 'creditcard') renderCreditCards(area);
+  else if(currentTab === 'vouchers') renderVouchers(area);
   else if(currentTab === 'estimator') renderEstimator(area);
   else if(currentTab === 'sites') renderSites(area);
   else if(currentTab === 'mealplan') renderMealPlan(area);
@@ -2694,6 +2913,13 @@ var LOCAL_SITES = [
     title:'饮食营养（内置）',
     desc:'三餐热量记录、喝水打卡、本周摄入趋势图',
     tab:'diet',
+    tag:'生活'
+  },
+  {
+    icon:'🎫',
+    title:'卡券余额（内置）',
+    desc:'小程序卡券余额速查：纳好影娱/东方福利网/东福甄选，合计与明细一目了然',
+    tab:'vouchers',
     tag:'生活'
   }
 ];
